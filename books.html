@@ -32,7 +32,7 @@
     <meta property="og:site_name" content="David G. Smith">
     <meta property="og:title" content="Books &amp; Publications — David G. Smith">
     <meta property="og:description" content="Practical frameworks for critical thinking, noise reduction, and artificial intelligence adoption.">
-    <meta property="og:type" content="book">
+    <meta property="og:type" content="website">
     <meta property="og:url" content="https://davidgsmith.net/books.html">
     <meta property="og:image" content="https://davidgsmith.net/images/CriticalThinkingCover.jpg">
 
@@ -189,6 +189,7 @@
                         <a href="/#work" class="text-slate-200 hover:text-amber-400 transition-colors text-sm font-medium">Work</a>
                         <a href="/cloud-native-geospatial-stack.html" data-prior-action="books_to_geo_hub_nav" class="text-slate-200 hover:text-amber-400 transition-colors text-sm font-medium">Geo &amp; DuckDB Hub</a>
                         <a href="/thoughts.html" class="text-slate-200 hover:text-amber-400 transition-colors text-sm font-medium">Thoughts</a>
+                        <a href="/newsletter/" class="text-slate-200 hover:text-amber-400 transition-colors text-sm font-medium">Newsletter</a>
                         <a href="/books.html" class="text-amber-400 transition-colors text-sm font-semibold" aria-current="page">Books</a>
                         <a href="/#advisory" class="text-slate-200 hover:text-amber-400 transition-colors text-sm font-medium">Advisory</a>
                         <a href="/#contact" class="px-5 py-2 rounded border border-slate-600 text-white hover:border-amber-400 hover:text-amber-400 transition-all text-sm font-medium">Contact</a>
@@ -210,6 +211,7 @@
                     <a href="/#work" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-amber-400">Work</a>
                     <a href="/cloud-native-geospatial-stack.html" data-prior-action="books_to_geo_hub_mobile_nav" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-amber-400">Geo &amp; DuckDB Hub</a>
                     <a href="/thoughts.html" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-amber-400">Thoughts</a>
+                    <a href="/newsletter/" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-amber-400">Newsletter</a>
                     <a href="/books.html" class="mobile-link block py-2 text-base font-semibold text-amber-400" aria-current="page">Books</a>
                     <a href="/#advisory" class="mobile-link block py-2 text-base font-medium text-slate-200 hover:text-amber-400">Advisory</a>
                     <a href="/#contact" class="mobile-link block py-2 text-base font-medium text-amber-400 font-semibold">Contact</a>
@@ -471,7 +473,7 @@
                         <a href="#newsletter"
                            data-prior-action="ai_smb_card_waitlist_anchor"
                            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold transition-colors">
-                            Join Early-Access List (Coming Soon) &rarr;
+                            Join Early-Access List &rarr;
                         </a>
                     </div>
                 </article>
@@ -520,7 +522,7 @@
                         <a href="#newsletter"
                            data-prior-action="geo_book_card_waitlist_anchor"
                            class="px-5 py-2.5 bg-brand-accent hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition-colors shadow">
-                            Get Early Chapters &amp; Weekly Digest (Coming Soon) &rarr;
+                            Get Early Chapters &amp; Weekly Briefing &rarr;
                         </a>
                     </div>
                 </article>
@@ -528,17 +530,17 @@
             </div>
         </section>
 
-        <!-- Weekly Intelligence Briefing & Book Waitlist Signup (Webhook + Coming Soon) -->
+        <!-- Weekly Curated Briefing & Early-Access Signup -->
         <section id="newsletter" aria-labelledby="newsletter-heading" class="mt-16 bg-slate-900/95 border border-slate-800 rounded-2xl p-8 sm:p-10 shadow-2xl">
             <div class="max-w-3xl mx-auto text-center space-y-4">
                 <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-bold uppercase tracking-widest inline-block">
-                    Coming Soon &bull; Weekly Curated Briefing
+                    Weekly Curated Briefing
                 </span>
                 <h2 id="newsletter-heading" class="text-2xl sm:text-3xl font-serif font-medium text-white">
-                    Coming Soon: Subscribe to the Spatial, Data &amp; AI Architecture Digest
+                    Subscribe to the Technical &amp; Geospatial Intelligence Briefing
                 </h2>
                 <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Launching soon: Every week, I will synthesize the top 5 technical articles from across the cloud-native geospatial and data engineering community, standout Google Research papers, my latest essays, and early-access book chapters. Join the early-access list now to receive Issue #1.
+                    Every week, I synthesize the top 5 technical articles from across the cloud-native geospatial and data engineering community, standout Google Research papers, my latest essays, and early-access book chapters.
                 </p>
                 <form data-newsletter-form data-source-page="books_page" action="https://webhook.davidgsmith.net/webhook/subscriber-capture" method="post"
                       class="pt-2 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
@@ -548,16 +550,16 @@
                     <input type="hidden" name="tag" value="books-page-digest">
                     <button type="submit" data-submit-btn
                             class="px-6 py-3 bg-brand-accent hover:bg-amber-700 disabled:opacity-50 text-white font-semibold text-sm rounded-lg transition-colors whitespace-nowrap shadow-lg inline-flex items-center justify-center">
-                        <span>Join Waitlist (Coming Soon) &rarr;</span>
+                        <span>Subscribe &rarr;</span>
                     </button>
                 </form>
-                <p class="text-xs text-slate-400">Coming soon &bull; Published weekly &bull; Unsubscribe in one click &bull; Zero spam.</p>
+                <p class="text-xs text-slate-400">Published weekly &bull; Unsubscribe in one click &bull; Zero spam.</p>
             </div>
         </section>
 
     </main>
 
-    <!-- Dismissible Subscription Feedback Toast & Modal -->
+    <!-- Dismissible Subscription Feedback Toast -->
     <div id="sub-toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden max-w-sm bg-slate-900 border border-slate-700 text-white px-5 py-4 rounded-xl shadow-2xl flex items-start gap-3 transition-all duration-300">
         <span id="sub-toast-icon" class="mt-0.5 text-emerald-400 shrink-0"></span>
         <div class="text-xs sm:text-sm flex-1">
@@ -580,6 +582,7 @@
                     <a href="/#work" class="hover:text-amber-400 transition-colors">Work</a>
                     <a href="/cloud-native-geospatial-stack.html" class="hover:text-amber-400 transition-colors">Geo &amp; DuckDB Hub</a>
                     <a href="/thoughts.html" class="hover:text-amber-400 transition-colors">Thoughts</a>
+                    <a href="/newsletter/" class="hover:text-amber-400 transition-colors">Newsletter</a>
                     <a href="/books.html" class="hover:text-amber-400 transition-colors">Books</a>
                     <a href="/critical-thinking.html" data-book-funnel="books_footer_critical_thinking" onclick="trackToCriticalThinking(this, 'books_footer_critical_thinking')" class="hover:text-amber-400 transition-colors">Critical Thinking</a>
                     <a href="/rss.xml" class="hover:text-amber-400 transition-colors">RSS</a>
@@ -587,7 +590,7 @@
                 </div>
             </div>
             <div class="pt-6 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
-                <div>&copy; <span id="year"></span> David G. Smith. All rights reserved.</div>
+                <div>&copy; <span id="year">2026</span> David G. Smith. All rights reserved.</div>
                 <div class="flex flex-wrap justify-center gap-4">
                     <a href="https://www.linkedin.com/in/davidgsmith" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition-colors">LinkedIn</a>
                     <a href="https://www.amazon.com/stores/David-G-Smith/author/B0HH5CQD2F" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition-colors">Amazon Author</a>
