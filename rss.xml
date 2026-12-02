@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Wed, 02 Dec 2026 03:05:46 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 02 Dec 2026 03:07:49 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -22,12 +22,12 @@
                 <guid>https://davidgsmith.net/thoughts/giving-tuesday-nepal-disaster-relief.html</guid>
                 <pubDate>Wed, 02 Dec 2026 02:30:00 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>I promised 20% of the royalty proceeds from my book through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday...</description>
+                <description>Back in August, I pledged 20% of the royalty proceeds from my book through November to support relief efforts after the Nepal flood disaster. In honor of...</description>
                 <category>Critical Thinking</category>
             <category>Emergency Management</category>
             <media:thumbnail url="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png" />
-                <content:encoded><![CDATA[<p>I promised 20% of the royalty proceeds from my <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/critical-thinking.html">book</a> through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday I'm making good on that, with an additional bump-up to $100.<br>
-<img alt="Nepal Relief" src="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png"></p>]]></content:encoded>
+                <content:encoded><![CDATA[<p>Back in August, I pledged 20% of the royalty proceeds from <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/critical-thinking.html">my book</a> through November to support relief efforts after the Nepal flood disaster. In honor of Giving Tuesday, I'm following through on that commitment and rounding the donation up to $100.</p>
+<p><img alt="Nepal Relief" src="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png"></p>]]></content:encoded>
             </item>
             <item>
                 <title>Geospatial AI Has a Benchmark Problem. This Paper Finally Says the Quiet Part Out Loud.</title>
