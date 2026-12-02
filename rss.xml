@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Sun, 15 Nov 2026 18:05:59 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 02 Dec 2026 02:30:14 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,655 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Giving Tuesday:  Nepal Disaster Relief</title>
+                <link>https://davidgsmith.net/thoughts/giving-tuesday-nepal-disaster-relief.html</link>
+                <guid>https://davidgsmith.net/thoughts/giving-tuesday-nepal-disaster-relief.html</guid>
+                <pubDate>Wed, 02 Dec 2026 02:30:00 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>I promised 20% of the royalty proceeds from my book through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday...</description>
+                <category>Critical Thinking</category>
+            <category>Emergency Management</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png" />
+                <content:encoded><![CDATA[<p>I promised 20% of the royalty proceeds from my <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/critical-thinking.html">book</a> through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday I'm making good on that, with an additional bump-up to $100.<br>
+<img alt="Nepal Relief" src="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png"></p>]]></content:encoded>
+            </item>
+            <item>
+                <title>Geospatial AI Has a Benchmark Problem. This Paper Finally Says the Quiet Part Out Loud.</title>
+                <link>https://davidgsmith.net/thoughts/geospatial-ai-has-a-benchmark-problem-this-paper-finally-says-the-quiet-part-out-loud.html</link>
+                <guid>https://davidgsmith.net/thoughts/geospatial-ai-has-a-benchmark-problem-this-paper-finally-says-the-quiet-part-out-loud.html</guid>
+                <pubDate>Fri, 27 Nov 2026 19:20:54 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>The geospatial AI community has spent the past several years building increasingly sophisticated foundation models for Earth observation. New architectures...</description>
+                <category>AI Agents</category>
+            <category>AI Workflows</category>
+            <category>GeoAI</category>
+            <category>Remote Sensing</category>
+            <category>Geospatial</category>
+            <category>Open Source GIS</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/geo-eval-harness-mwzd9c2y-b64545b6.png" />
+                <content:encoded><![CDATA[<p>The geospatial AI community has spent the past several years building increasingly sophisticated foundation models for Earth observation. New architectures arrive every few months, each claiming state-of-the-art results across land cover classification, flood mapping, building extraction, agricultural monitoring, and other remote sensing tasks.</p>
+<p>But what if many of those comparisons aren't actually comparable?</p>
+<p>A new paper, ["geo-eval-harness: An Evaluation Harness for Geospatial Foundation Models," ]https://arxiv.org/pdf/2611.33990v1)tackles a problem that many practitioners have suspected for years: evaluation inconsistencies may be obscuring the true performance of geospatial foundation models.</p>
+<p><strong>The uncomfortable finding</strong></p>
+<p>The authors begin with a striking observation.</p>
+<p>A previous review of 152 geospatial foundation model papers found dozens of cases where the <em>same model</em> achieved substantially different reported scores on the <em>same benchmark</em>. In many cases, results differed by five points or more. Some differed by ten points or more.</p>
+<p>That's a red flag.</p>
+<p>If researchers cannot reliably reproduce benchmark results, how can organizations confidently choose models for operational use?</p>
+<p>The paper's answer is refreshingly straightforward: stop comparing models using different evaluation pipelines.</p>
+<p><strong>The problem isn't always the model</strong></p>
+<p>One of the most fascinating findings is how sensitive model rankings are to seemingly mundane implementation details.</p>
+<p>The authors show that changing from a k-nearest-neighbor probe to a linear probe changes average scores by more than 15 points and can significantly reorder rankings. Input normalization choices can alter scores by up to 37.5 points.</p>
+<p>Read that again.</p>
+<p>A preprocessing decision can have a larger impact than the performance gap between leading models.</p>
+<p>That means many "model A beats model B" claims may actually be "evaluation pipeline A beats evaluation pipeline B."</p>
+<p><strong>A surprise for the geospatial AI community</strong></p>
+<p>Another result challenges a common assumption.</p>
+<p>When evaluated under controlled conditions, several general-purpose computer vision models performed surprisingly well. DINOv3 and standard vision backbones were competitive with, and sometimes outperformed, specialized geospatial foundation models on RGB classification and high-resolution segmentation tasks.</p>
+<p>Specialized geospatial models still showed important advantages, particularly on multispectral tasks where access to non-RGB bands matters. But the findings suggest that the value of geospatial pretraining depends heavily on the specific task and sensor modalities involved.</p>
+<p>This is an important reminder that domain specialization does not automatically guarantee better downstream performance.</p>
+<p><strong>Accuracy isn't the whole story</strong></p>
+<p>My favorite section of the paper focuses on operational reality.</p>
+<p>The authors compare model accuracy with computational cost when applied to real-world mapping workloads. They show cases where a model delivers less than a one-point improvement in mIoU while requiring nearly six times the compute.</p>
+<p>In a research paper, that extra point might seem worthwhile.</p>
+<p>In production, that same point could translate into days of additional GPU time when generating maps across millions of square kilometers.</p>
+<p>Anyone building systems for disaster response, environmental monitoring, agriculture, infrastructure analysis, or national-scale mapping understands why that tradeoff matters.</p>
+<p><strong>What geo-eval-harness actually contributes</strong></p>
+<p>The real contribution isn't another leaderboard.</p>
+<p>The project provides an open-source, standardized framework that evaluates models using consistent preprocessing, normalization, probing methods, segmentation heads, cost measurement, and reporting. The authors used it to evaluate roughly 100 models across multiple classification and segmentation datasets.<br>
+<img alt="geo eval harness" src="https://davidgsmith.net/thoughts/images/geo-eval-harness-mwzd9c2y-b64545b6.png"><br>
+That may sound mundane compared to proposing a new foundation model.</p>
+<p>In reality, it's exactly the kind of infrastructure a maturing field needs.</p>
+<p>The LLM ecosystem benefited enormously from shared evaluation frameworks. Geospatial AI appears to be reaching a similar inflection point.</p>
+<p><strong>Why this matters beyond remote sensing</strong></p>
+<p>The lesson extends well beyond Earth observation.</p>
+<p>As foundation models proliferate across domains, benchmark scores increasingly function as marketing. Yet those scores often depend on dozens of implementation choices that rarely appear in headline results.</p>
+<p>This paper reminds us that scientific progress requires more than better models.</p>
+<p>It requires better measurement.</p>
+<p>Sometimes the most valuable contribution isn't a new architecture. It's creating the conditions under which architectures can be compared fairly.</p>
+<p><strong>Final thoughts</strong></p>
+<p>My biggest takeaway is simple:</p>
+<p>The geospatial AI community may not have a model problem. It may have an evaluation problem.</p>
+<p>Until we can compare models under consistent, transparent, reproducible conditions, claims about state-of-the-art performance should be viewed with healthy skepticism.</p>
+<p>geo-eval-harness is a meaningful step toward fixing that.</p>
+<p>And in the long run, that may matter more than whichever model currently sits at the top of the leaderboard.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>Giving Thanks for the Map Ahead: The Geospatial and GeoAI Breakthroughs Worth Celebrating in 2026</title>
+                <link>https://davidgsmith.net/thoughts/giving-thanks-for-the-map-ahead-the-geospatial-and-geoai-breakthroughs-worth-celebrating-in-2026.html</link>
+                <guid>https://davidgsmith.net/thoughts/giving-thanks-for-the-map-ahead-the-geospatial-and-geoai-breakthroughs-worth-celebrating-in-2026.html</guid>
+                <pubDate>Thu, 26 Nov 2026 16:02:23 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>As we celebrate this Thanksgiving and take stock of the past year, those of us working in GIS, remote sensing, and location intelligence have plenty to be...</description>
+                <category>Geospatial</category>
+            <category>GeoAI</category>
+            <category>Remote Sensing</category>
+            <category>Cloud-Native Geospatial</category>
+            <category>Data Engineering</category>
+            <category>Gaussian Splatting</category>
+            <category>Earth Observation</category>
+            <category>Emergency Management</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/geothanksgiving-mwxqpuql-5b222bff.webp" />
+                <content:encoded><![CDATA[<p><img alt="GeoThanksgiving" src="https://davidgsmith.net/thoughts/images/geothanksgiving-mwxqpuql-5b222bff.webp"><br>
+As we celebrate this Thanksgiving and take stock of the past year, those of us working in GIS, remote sensing, and location intelligence have plenty to be grateful for.</p>
+<p>For much of the history of geospatial technology, the hardest part wasn't answering questions. It was everything that had to happen beforehand. Finding data. Cleaning it. Transforming it. Moving it between systems. Preparing it for analysis. Entire projects could spend far more time getting data ready than generating insights from it.</p>
+<p>This year felt different.</p>
+<p>Across GeoAI, cloud-native architectures, 3D visualization, and open ecosystems, we saw meaningful progress toward reducing that burden. Not because the technology itself is exciting, although much of it is, but because it gives practitioners more time to focus on the mission, the community, and the decisions they're ultimately trying to support.</p>
+<p>As we close out 2026, here are five developments I'm especially thankful for.</p>
+<p><strong>Reducing Data Wrangling Bottlenecks</strong></p>
+<p>If there's one thing nearly every GIS professional can appreciate, it's spending less time wrestling with data.</p>
+<p>Over the last year, vision foundation models and specialized AI classifiers reached a level of maturity where automated feature extraction has become a practical part of production workflows. Roads, buildings, land cover, utility assets, and ground points can increasingly be identified directly from imagery and point clouds with a level of speed and consistency that would have seemed remarkable only a few years ago.</p>
+<p>For many of us, the goal was never drawing polygons or cleaning attribute fields. The goal was helping organizations make better decisions.</p>
+<p>The most exciting part of these advances isn't automation for automation's sake. It's that analysts, scientists, and GIS professionals can spend more time interpreting results, understanding context, and answering meaningful questions rather than manually preparing datasets.</p>
+<p>The work hasn't disappeared. It's simply shifted toward higher-value activities where human judgment matters most.</p>
+<p><strong>The Arrival of Agentic GIS</strong></p>
+<p>For years, AI-powered GIS existed largely as demonstrations, prototypes, and conference presentations.</p>
+<p>In 2026, that began to change.</p>
+<p>AI agents are increasingly moving into real-world workflows, helping organizations connect data warehouses, imagery repositories, business systems, and spatial analytics into more cohesive decision-support environments.</p>
+<p>What excites me most isn't replacing GIS professionals. It's expanding who can benefit from spatial thinking.</p>
+<p>Subject matter experts who aren't GIS specialists can increasingly ask spatial questions using natural language, while geospatial professionals can focus on designing, validating, and governing increasingly sophisticated workflows. Instead of manually monitoring thousands of assets, miles of infrastructure, or large geographic regions, organizations can leverage agents to identify anomalies, highlight areas of concern, and surface insights for human review.</p>
+<p>The result isn't less need for geospatial expertise. In many ways, it's the opposite. Spatial professionals become even more important as the architects and stewards of these systems.</p>
+<p><strong>Gaussian Splatting Comes Into Its Own</strong></p>
+<p>Not long ago, creating realistic digital representations of the physical world often required choosing between visual realism and technical practicality.</p>
+<p>This year, Gaussian Splatting continued its rapid evolution from an emerging research technique into a genuinely useful tool for geospatial visualization.</p>
+<p>Combined with drone imagery, mobile mapping platforms, and reality capture workflows, Gaussian Splats now offer a remarkably immersive way to represent real-world environments while remaining accessible enough for broader organizational use.</p>
+<p>What makes this exciting isn't simply that the visuals look impressive.</p>
+<p>It's that digital twins have become easier to share with people who don't speak the language of GIS.</p>
+<p>Urban planners, emergency managers, utility operators, elected officials, and community stakeholders can engage with realistic environments that make complex spatial problems easier to understand. Better communication often leads to better decisions, and better decisions are ultimately why we build these systems in the first place.</p>
+<p><strong>Real-Time Insight When Seconds Matter</strong></p>
+<p>For much of geospatial history, analysis has been retrospective. We collected data, processed it, studied it, and learned from it after the fact.</p>
+<p>Increasingly, that's no longer the only option.</p>
+<p>The continued growth of cloud-native analytics, streaming sensor networks, edge computing, and near real-time imagery processing has made it possible to move from understanding what happened to understanding what is happening.</p>
+<p>Few areas illustrate this better than disaster response and environmental resilience.</p>
+<p>Organizations can now assess storm damage, flood impacts, wildfire progression, and infrastructure disruptions far faster than was possible only a few years ago. That means emergency managers can prioritize resources more effectively, responders can gain situational awareness more quickly, and communities can begin recovery sooner.</p>
+<p>Technology doesn't solve these challenges on its own. People do.</p>
+<p>But it's encouraging to see geospatial tools increasingly helping people make critical decisions when time matters most.</p>
+<p><strong>Open Formats and a Stronger Community</strong></p>
+<p>Not all of this year's progress came from breakthroughs in AI or visualization.</p>
+<p>Some of the most important advances happened quietly.</p>
+<p>The continued adoption of open standards, cloud-native formats, interoperable architectures, and open-source tools has made it easier for organizations to avoid data silos and build workflows that span multiple platforms.</p>
+<p>When data can move freely and systems can communicate with one another, innovation tends to emerge from unexpected places.</p>
+<p>Some of the most interesting ideas in geospatial aren't coming from the largest vendors. They're coming from practitioners sharing code on GitHub, contributing to open-source projects, publishing standards, participating in communities, and helping one another solve problems in public.</p>
+<p>That collaborative spirit has always been one of the greatest strengths of the geospatial community, and it feels stronger than ever.</p>
+<p><strong>Looking Ahead</strong></p>
+<p>None of this means our work is finished.</p>
+<p>Data governance, model transparency, responsible AI, privacy, workforce development, and the ongoing challenge of integrating increasingly complex systems will continue to demand our attention. The geospatial community still has important conversations ahead of it.</p>
+<p>But it's worth taking a moment to appreciate how much progress has been made.</p>
+<p>We can answer questions faster than we could a year ago. We can visualize the world in ways that were barely practical a few years ago. And increasingly, we can spend less time wrestling with data and more time helping people make informed decisions.</p>
+<p>That's something worth being thankful for.</p>
+<p>Here's to another year of learning, building, mapping, and exploring together.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>Midnight Commander: The Most Underrated Tool in Linux Administration</title>
+                <link>https://davidgsmith.net/thoughts/midnight-commander-the-most-underrated-tool-in-linux-administration.html</link>
+                <guid>https://davidgsmith.net/thoughts/midnight-commander-the-most-underrated-tool-in-linux-administration.html</guid>
+                <pubDate>Sun, 22 Nov 2026 14:51:00 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>This morning I&#x27;ve been making a few updates to my home lab server. Nothing particularly exotic by today&#x27;s standards. A little work on Coolify. Some container...</description>
+                <category>IT Infrastructure</category>
+            <category>Productivity</category>
+            <category>DevOps</category>
+            <category>Docker</category>
+            <category>Homelab</category>
+            <category>Self-Hosting</category>
+            <category>System Administration</category>
+            <category>Developer Tools</category>
+            <media:thumbnail url="https://www.redhat.com/rhdc/managed-files/sysadmin/2022-10/mc.png" />
+                <content:encoded><![CDATA[<p>This morning I've been making a few updates to my home lab server.</p>
+<p>Nothing particularly exotic by today's standards. A little work on Coolify. Some container updates. Updating my floci local-AWS environment. Adjusting configuration for code-server. Updating Ollama models. The usual collection of self-hosted tools that somehow expanded from "one Linux box" into an entire containerized ecosystem.</p>
+<p>As I bounced between config files, Docker volumes, logs, and directories, I realized something.</p>
+<p>For all the excitement around new terminal tools, fancy shells, AI-assisted workflows, and modern Rust-based utilities, I was still doing most of the work with a tool that's been around for decades:</p>
+<p><em>Midnight Commander.</em></p>
+<p>And it remains one of the most underrated pieces of software in the Linux ecosystem.</p>
+<p><strong>From Norton Commander to Midnight Commander</strong></p>
+<p>My appreciation for Midnight Commander probably started long before I ever installed Linux.</p>
+<p>To show my age, as a kid I grew up with PCs in the 1980s and early 1990s, I spent a lot of time in MS-DOS, before Windows 3.1 came along with its UI.  That's when I discovered <a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/Norton_Commander">Norton Commander</a>. It transformed DOS from a collection of cryptic commands into something that felt approachable and productive.</p>
+<p>Need to copy files? <code>F5</code>.</p>
+<p>Move them? <code>F6</code>.</p>
+<p>Edit a configuration file? <code>F4</code>.</p>
+<p>View a file? <code>F3</code>.</p>
+<p>Two panes. Keyboard-driven. Fast.</p>
+<p><img alt="Midnight Commander" src="https://www.redhat.com/rhdc/managed-files/sysadmin/2022-10/mc.png"></p>
+<p>You always knew where you were, where you were going, and what operation you were about to perform.</p>
+<p>In the '90s I also moved into Linux and discovered Midnight Commander, it felt immediately familiar. It wasn't a clone in the legal sense, but it carried forward nearly everything that made Norton Commander great.</p>
+<p>Three decades later, it is still one of the first packages I install on a new server.</p>
+<p><strong>The Hidden Cost of "Pure Shell"</strong></p>
+<p>Linux culture often celebrates memorization.</p>
+<ul>
+<li>Use <code>cp</code>.</li>
+<li>Use <code>mv</code>.</li>
+<li>Use <code>find</code>.</li>
+<li>Use <code>chmod</code>.</li>
+<li>Use <code>chown</code>.</li>
+<li>Use <code>tar</code>.</li>
+<li>Use <code>less</code>.</li>
+<li>Use <code>grep</code>.</li>
+<li>Use <code>sed</code>.</li>
+<li>Use <code>awk</code>.</li>
+</ul>
+<p>And to be clear, those tools matter. Every person managing a linux system should understand them.</p>
+<p>But understanding a tool and wanting to manually invoke it for every operation are two different things.</p>
+<p>When I'm exploring an unfamiliar directory structure, comparing folders, locating configuration files, adjusting permissions, reviewing logs, and moving files between locations, I don't necessarily want to construct a dozen shell commands and manually type out paths and filenames.</p>
+<p>I just want to get work done.</p>
+<p>Midnight Commander provides a fast visual interface over many of those common administrative tasks without hiding what's actually happening.</p>
+<p>It reduces friction.</p>
+<p>The Linux terminal doesn't stop being powerful. It becomes more efficient.</p>
+<p><strong>What Midnight Commander Actually Does</strong></p>
+<p>Many people think of MC as just a file manager.  That's like calling a Swiss Army knife "a blade."  The file manager is only the beginning.</p>
+<p>A typical administration session might involve:</p>
+<ul>
+<li>Browsing directory structures</li>
+<li>Searching for files</li>
+<li>Viewing logs</li>
+<li>Editing configuration files</li>
+<li>Comparing directories</li>
+<li>Changing ownership</li>
+<li>Adjusting permissions</li>
+<li>Browsing archive files</li>
+<li>Managing symlinks</li>
+<li>Accessing remote systems</li>
+<li>Copying and moving large collections of files</li>
+</ul>
+<p>MC wraps all of these capabilities into a unified interface.</p>
+<p>Need to check a Docker volume mount buried three levels deep?</p>
+<p>Navigate there.</p>
+<p>Need to edit a YAML configuration?</p>
+<p>Hit <code>F4</code>.</p>
+<p>Need to verify a file before changing it?</p>
+<p><code>F3</code>.</p>
+<p>Need to compare two deployment directories side-by-side?</p>
+<p>Open them in opposite panels.</p>
+<p>Need to inspect a tarball?</p>
+<p>Enter it like it's a directory.</p>
+<p>None of this requires remembering a complex sequence of commands.</p>
+<p><strong>Why It Still Matters in 2026</strong></p>
+<p>The modern Linux terminal ecosystem is thriving.</p>
+<p>We have excellent tools for linux these days, in fact, some are objectively better than Midnight Commander at their specific jobs.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://ripgrep.dev/">ripgrep</a> is a superior search tool.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://zoxide.org/">zoxide</a> is a superior navigation tool.  <code>cd</code> on steroids</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/junegumn/fzf">fzf</a> (fuzzy find) is often a superior discovery tool.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://yazi-rs.github.io/docs/installation/">Yazi</a> is arguably a more modern file manager.</p>
+<p>But that's also the point.  Most modern tools are specialists.</p>
+<p>Midnight Commander is a generalist.  It's the difference between carrying a toolbox and carrying a multitool.</p>
+<p>If I'm building a highly optimized workflow on my own machine, I may reach for individual best-in-class tools.</p>
+<p>But if I'm SSH'd into a server at 2:00 a.m. trying to figure out why a process failed, MC is often the first thing I launch.</p>
+<p><strong>The Great Linux Contradiction</strong></p>
+<p>One of the more amusing things about the Linux community is its tendency to rediscover old ideas and package them as something new.</p>
+<p>Today you'll find countless YouTube videos and blog posts showcasing workflows built from:</p>
+<ul>
+<li><code>tmux</code></li>
+<li><code>fzf</code></li>
+<li><code>zoxide</code></li>
+<li><code>bat</code></li>
+<li><code>yazi</code></li>
+<li><code>ripgrep</code></li>
+<li><code>fd</code></li>
+</ul>
+<p>All excellent tools.</p>
+<p>But many of those workflows ultimately solve the same usability problems that Midnight Commander addressed years ago.</p>
+<p>The difference is mostly philosophical.  Modern tools embrace composition.  <code>mc</code> embraces integration.  Neither approach is wrong.</p>
+<p>But seeing others pounding out command after command, I sometimes wonder how many Linux users have assembled five separate utilities to avoid using the one package that already solved most of the problem.</p>
+<p><strong>A Rust Thought Experiment</strong></p>
+<p>Every so often I imagine what would happen if someone rewrote Midnight Commander from scratch in Rust.</p>
+<ul>
+<li>Give it a modern terminal UI.</li>
+<li>GPU-accelerated rendering.</li>
+<li>Native previews.</li>
+<li>Git awareness.</li>
+<li>Plugin architecture.</li>
+<li>Async operations.</li>
+<li>Rich file metadata.</li>
+<li>Maybe even optional integration with Docker, Kubernetes, and SSH session management.</li>
+</ul>
+<p>The Linux community would probably lose its mind.</p>
+<p>People would rave about how innovative it was.  YouTubers would call it a game changer.</p>
+<p>Yet the funny thing is that after the excitement faded, most of us would still be using it for the exact same reasons we use Midnight Commander today.</p>
+<p>Because the underlying idea was already right.  A fast, keyboard-driven, terminal-native environment for managing systems is simply useful.  The implementation details are secondary.</p>
+<p><strong>Old Software Doesn't Mean Obsolete Software</strong></p>
+<p>Technology has a tendency to confuse age with irrelevance.  Sometimes that's justified.  Sometimes an old tool really has been surpassed.</p>
+<p>But occasionally you find software that survives not because it's nostalgic, but because it remains effective.  Midnight Commander falls firmly into that category.</p>
+<p>It's not flashy.  It's not trendy.  It's not winning social media popularity contests.</p>
+<p>But while everyone else is debating terminal themes and assembling ever more elaborate command-line workflows, Midnight Commander continues doing what it's done for decades:</p>
+<p>Helping administrators get things done.</p>
+<p>And sometimes that's exactly what you need.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>The End of Data Copies? What a Google Cloud Iceberg Demo Reveals About the Future of Analytics</title>
+                <link>https://davidgsmith.net/thoughts/the-end-of-data-copies-what-a-google-cloud-iceberg-demo-reveals-about-the-future-of-analytics.html</link>
+                <guid>https://davidgsmith.net/thoughts/the-end-of-data-copies-what-a-google-cloud-iceberg-demo-reveals-about-the-future-of-analytics.html</guid>
+                <pubDate>Sat, 21 Nov 2026 19:51:08 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>For years, the modern data stack has suffered from an oddly accepted inefficiency: everybody gets their own copy of the data. To illustrate an example of it:...</description>
+                <category>Apache Iceberg</category>
+            <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <media:thumbnail url="https://www.kdnuggets.com/wp-content/uploads/kdn-one-table-many-engines-running-bigquery-spark-and-trino-on-a-single-iceberg-copy-01.png" />
+                <content:encoded><![CDATA[<p>For years, the modern data stack has suffered from an oddly accepted inefficiency: everybody gets their own copy of the data.</p>
+<p>To illustrate an example of it: Analytics teams using BigQuery. Data engineers building pipelines in Spark. Platform teams deploying Trino for federated and ad hoc querying. To make it all work together, organizations create synchronization pipelines, maintain duplicate storage locations, and hope those copies stay aligned.</p>
+<p>The result is familiar.</p>
+<p>One system says an order has shipped. Another says it is still pending. Someone launches an investigation, discovers a failed sync job, and several hours disappear into operational troubleshooting.</p>
+<p>However <a target="_blank" rel="noopener noreferrer" href="https://www.kdnuggets.com/one-table-many-engines-running-bigquery-spark-and-trino-on-a-single-iceberg-copy">this KDNuggets article</a> gives a demonstration of Apache Iceberg highlighting it as a compelling alternative: one table, shared by multiple engines, without synchronization jobs or duplicated datasets.</p>
+<p><strong>The Promise of "One Table, Many Engines"</strong></p>
+<p>The architecture demonstrated in the article is deceptively simple.<br>
+<img alt="Iceberg Architecture" src="https://www.kdnuggets.com/wp-content/uploads/kdn-one-table-many-engines-running-bigquery-spark-and-trino-on-a-single-iceberg-copy-01.png"><br>
+Instead of maintaining separate copies of data for BigQuery, Spark, and Trino, all three engines interact with a single Apache Iceberg table stored in Cloud Storage. The engines share not only the same Parquet files but also the same metadata definition and table history.</p>
+<p>The implications are significant:</p>
+<ul>
+<li>No ETL processes solely for synchronization</li>
+<li>No duplicate storage costs</li>
+<li>Fewer consistency problems</li>
+<li>Immediate visibility of changes across engines</li>
+<li>Reduced operational overhead</li>
+</ul>
+<p>In the demo, Spark creates the table and loads data, Trino appends new records, and BigQuery performs updates and merges. Each engine sees the changes made by the others on subsequent queries without any synchronization pipeline running in the background.</p>
+<p>For organizations pursuing a lakehouse architecture, this is remarkably close to the idealized vision the industry has discussed for years.</p>
+<p><strong>The Real Innovation Isn't Storage</strong></p>
+<p>The most interesting part of the article is not that multiple engines can read the same files.</p>
+<p>We have been able to do that for quite some time.</p>
+<p>The truly important capability is <em>coordinated writes.</em></p>
+<p>Multiple engines making concurrent changes to the same dataset is where many architectures become fragile. Data corruption, lost updates, race conditions, and inconsistent views of data have historically forced organizations to create rigid ownership boundaries.</p>
+<p>Apache Iceberg addresses this through snapshot-based metadata management and optimistic concurrency control. Rather than directly overwriting data, writers create new metadata versions and attempt to commit them. If another writer has already modified the table, the competing transaction must reconcile with the latest state before proceeding.</p>
+<p>That mechanism provides something data teams desperately need: <em>Consistency without centralization.</em></p>
+<p><strong>What Happens When Two Engines Collide?</strong></p>
+<p>The most valuable section of the demonstration intentionally creates a conflict.</p>
+<p>A long-running Spark MERGE operation is launched, and before it can complete, Trino inserts new records into the same table. The goal is to see how Iceberg behaves when two engines attempt overlapping modifications.</p>
+<p>The result is reassuring.</p>
+<p>Under serializable isolation, Trino commits successfully. Spark detects that the table changed while its transaction was in progress and aborts rather than risking inconsistent results. No corruption occurs. No data is lost. Readers continue seeing complete snapshots throughout the process.</p>
+<p>This behavior highlights an important principle:</p>
+<p>A modern lakehouse is not merely a collection of files. It is a transactional system.</p>
+<p>The catalog and metadata layer have become just as important as the storage layer itself.</p>
+<p><strong>Isolation Levels Matter More Than Most Teams Realize</strong></p>
+<p>The article also demonstrates a second scenario using snapshot isolation.</p>
+<p>After changing the table's merge isolation level, both the Spark merge and Trino append are able to complete successfully. The tradeoff is that newly inserted rows are not included in the already-running merge operation.</p>
+<p>This exposes a broader lesson for data architects.</p>
+<p>There is no universally correct isolation strategy.</p>
+<ul>
+<li>Financial balances may require strict serializable guarantees.</li>
+<li>Inventory systems may prioritize correctness over throughput.</li>
+<li>Event-driven pipelines may accept snapshot semantics in exchange for higher concurrency.</li>
+<li>Operational analytics often benefit from allowing multiple writers to coexist.</li>
+</ul>
+<p>Choosing isolation levels is increasingly becoming an architectural decision rather than merely a database configuration setting.</p>
+<p><strong>The Hidden Story: Data Platforms Are Becoming Interchangeable</strong></p>
+<p>Perhaps the biggest takeaway is not about Iceberg itself.</p>
+<p>It's about what happens when storage and table formats become the primary abstraction.</p>
+<p>Historically, choosing a query engine often meant choosing where data lived and how it was managed.</p>
+<p>That assumption is weakening.</p>
+<p>When BigQuery, Spark, Trino, DuckDB, Snowflake, and other systems can operate against common open table formats, the competitive landscape changes. Organizations become less dependent on a single processing engine and gain flexibility to select the right tool for each workload.</p>
+<p>The data platform stops being a monolith.</p>
+<p>Instead, it becomes a set of interchangeable compute engines operating on shared data assets.</p>
+<p>That may be one of the most important shifts occurring in data engineering today.</p>
+<p><strong>The Remaining Caveats</strong></p>
+<p>The demonstration is impressive, but it is not without limitations.</p>
+<p>The author points out several practical considerations:</p>
+<ul>
+<li>Long-running writes can repeatedly lose conflicts against fast append workloads.</li>
+<li>Merge operations should be scoped narrowly whenever possible.</li>
+<li>Retry settings matter significantly in high-concurrency environments.</li>
+<li>Some engines still have feature gaps or compatibility limitations.</li>
+<li>Certain write patterns may still require separate data copies.</li>
+</ul>
+<p>In other words, the need for architecture does not disappear simply because the synchronization jobs do.</p>
+<p><strong>Final Thoughts</strong></p>
+<p>Apache Iceberg's value proposition isn't that it stores data differently.</p>
+<p>Its real value is that it allows organizations to treat data as a shared asset instead of a collection of synchronized copies.</p>
+<p>The Google Cloud demonstration shows that the vision is no longer theoretical. BigQuery, Spark, and Trino can operate on the same table, commit transactions safely, and provide consistent views of data without constant synchronization overhead.</p>
+<p>For data teams exhausted by replication pipelines and reconciliation exercises, that may be the most compelling promise of the lakehouse movement yet: <em>One table. One source of truth. Multiple engines.</em></p>]]></content:encoded>
+            </item>
+            <item>
+                <title>DuckDB 2.0.1: The Release That Shows DuckDB Is Growing Up</title>
+                <link>https://davidgsmith.net/thoughts/duckdb-201-the-release-that-shows-duckdb-is-growing-up.html</link>
+                <guid>https://davidgsmith.net/thoughts/duckdb-201-the-release-that-shows-duckdb-is-growing-up.html</guid>
+                <pubDate>Sat, 21 Nov 2026 15:15:38 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>Most software projects become popular because of new features. The successful ones become boring. At first glance, the DuckDB 2.0.1 LTS release looks like a...</description>
+                <category>Data Engineering</category>
+            <category>Data Governance</category>
+            <category>Data Infrastructure</category>
+            <category>DuckDB</category>
+            <category>Python</category>
+            <category>Spatial SQL</category>
+            <media:thumbnail url="https://duckdb.org/images/blog/thumbs/duckdb-release-2-0-1.svg" />
+                <content:encoded><![CDATA[<p><img alt="DuckDB_2.01" src="https://duckdb.org/images/blog/thumbs/duckdb-release-2-0-1.svg"></p>
+<p>Most software projects become popular because of new features.</p>
+<p>The successful ones become boring.</p>
+<p>At first glance, the <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/2026/11/20/announcing-duckdb-201">DuckDB 2.0.1 LTS release</a> looks like a routine maintenance release. There's no revolutionary query engine rewrite, no flashy new storage format, and no feature likely to dominate conference talks. Instead, the release is packed with bug fixes, security improvements, compatibility corrections, and operational hardening.</p>
+<p>And that's exactly why it's interesting.</p>
+<p><strong>The Difference Between a Fast-Moving Project and a Mature Platform</strong></p>
+<p>When a data platform is young, users are excited by capabilities.</p>
+<ul>
+<li>"Can it query Parquet?"</li>
+<li>"Can it read Iceberg?"</li>
+<li>"Can it integrate with Python?"</li>
+<li>"Can it replace my data warehouse for this workload?"</li>
+</ul>
+<p>DuckDB has largely answered those questions already.</p>
+<p>Today, many data engineers, analysts, scientists, and application developers are no longer evaluating whether DuckDB is capable. They're evaluating whether it is trustworthy.</p>
+<p>The concerns change.</p>
+<ul>
+<li>Will it return correct results in every edge case?</li>
+<li>Will upgrades break production workloads?</li>
+<li>How does it handle secrets and security boundaries?</li>
+<li>Can I depend on this version for years rather than months?</li>
+</ul>
+<p>Those are enterprise questions.</p>
+<p><strong>Data Correctness Matters More Than Features</strong></p>
+<p>One of the most noteworthy fixes in the release addresses scenarios where rows containing NULL values could be missed when reading certain databases created by older DuckDB versions.</p>
+<p>That's not a glamorous fix.</p>
+<p>It is, however, the type of issue that real organizations care deeply about.  Nobody gets promoted because the query engine added another optimization.  People get fired when financial reports, dashboards, or machine learning pipelines silently produce incorrect results.</p>
+<p>Mature systems invest heavily in correctness because correctness is ultimately the product.</p>
+<p>The same applies to fixes addressing data-loss risks and storage reliability concerns. These are not the features that generate social media excitement, but they are the features that determine whether organizations trust a platform with critical workloads.</p>
+<p><strong>Security Is Becoming a First-Class Concern</strong></p>
+<p>Another theme visible throughout recent DuckDB releases is increased attention to security and governance.</p>
+<p>Historically, embedded databases have enjoyed a reputation for simplicity. They run locally, often by a single user, and don't require the extensive security models of traditional enterprise database systems.</p>
+<p>That assumption becomes less valid as adoption grows.</p>
+<p>Today DuckDB appears in data applications, notebooks, production pipelines, internal tooling, analytics platforms, and customer-facing products. Organizations increasingly need controls around external access, secrets management, extensions, and execution boundaries.</p>
+<p>Security work is often viewed as overhead.</p>
+<p>In reality, it is one of the clearest indicators that a project is making the transition from developer tool to enterprise platform.</p>
+<p><strong>The Boring Infrastructure Behind Enterprise Adoption</strong></p>
+<p>One of the most overlooked aspects of software maturity is the increasing amount of engineering effort spent on things users rarely notice.</p>
+<ul>
+<li>Backward compatibility.</li>
+<li>Upgrade paths.</li>
+<li>LTS releases.</li>
+<li>Migration support.</li>
+<li>Operational safeguards.</li>
+<li>Documentation improvements.</li>
+<li>Ecosystem stability.</li>
+</ul>
+<p>These investments are often invisible because they are designed to prevent problems rather than create new capabilities.</p>
+<p>But they're precisely what large organizations evaluate when deciding whether a technology belongs in long-term production environments.</p>
+<p>A startup might adopt a tool because it is innovative.  An enterprise adopts a tool because it is predictable.</p>
+<p><strong>What This Means for DuckDB's Future</strong></p>
+<p>The most interesting takeaway from DuckDB 2.0.1 is not any individual fix.</p>
+<p>It's the signal.</p>
+<p>The project appears to be entering a phase where engineering effort is increasingly directed toward reliability, correctness, security, and maintainability. That's a natural evolution for software that has moved beyond experimentation and become part of real production architectures.</p>
+<p>DuckDB's original breakthrough was making analytical databases dramatically easier to use.</p>
+<p>Its next challenge is becoming a platform that organizations trust with increasingly important workloads.</p>
+<p>Releases like 2.0.1 suggest the community understands that challenge.</p>
+<p>And while "more reliable" rarely makes headlines, it's often the strongest sign that a technology is built to last.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>CNG Forum 2026 Sessions Posted to YouTube</title>
+                <link>https://davidgsmith.net/thoughts/cng-forum-2026-sessions-posted-to-youtube.html</link>
+                <guid>https://davidgsmith.net/thoughts/cng-forum-2026-sessions-posted-to-youtube.html</guid>
+                <pubDate>Sat, 21 Nov 2026 00:37:18 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>If like me you missed the Cloud-Native Geospatial (CNG) Forum 2026 in Snowbird, Utah this October, or if you were there and couldn&#x27;t clone yourself to attend...</description>
+                <category>AI Workflows</category>
+            <category>Cloud-Native Geospatial</category>
+            <category>Data Engineering</category>
+            <category>Data Visualization</category>
+            <category>Data Governance</category>
+            <category>Data Infrastructure</category>
+            <category>Earth Observation</category>
+            <category>GeoAI</category>
+            <category>Geospatial</category>
+            <category>Open Data</category>
+            <category>Open Source GIS</category>
+            <category>Remote Sensing</category>
+            <category>Spatial Data Infrastructure</category>
+            <category>Spatial SQL</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/cng2026-mwpog2rl-fad5fd3f.jpg" />
+                <content:encoded><![CDATA[<p><img alt="CNG 2026" src="https://davidgsmith.net/thoughts/images/cng2026-mwpog2rl-fad5fd3f.jpg"></p>
+<p>If like me you missed the Cloud-Native Geospatial (CNG) Forum 2026 in Snowbird, Utah this October, or if you were there and couldn't clone yourself to attend every track, your weekend watch list just got a major upgrade. The Cloud-Native Geospatial Forum has just published the official session recordings to YouTube, giving practitioners everywhere front-row access to the conversations shaping the next era of spatial data.</p>
+<p>Across the newly released playlists, one overarching theme stands out: cloud-native geospatial is no longer an experimental niche. It is moving into the mainstream, and colliding head-on with AI, agentic workflows, and the urgent need for durable public infrastructure.</p>
+<p>Here is your curated guide to the standout talks and themes to queue up first.</p>
+<p><strong>The Keynotes: AI, Infrastructure, and Keeping Your Soul</strong><br>
+The <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLeHDfb_6cSy0">Keynotes &amp; Fireside Chat playlist</a> sets the intellectual tone for the entire forum, balancing high-level technical foresight with grounded human perspective.</p>
+<p><strong>The Great Retooling (Ian Schuler)</strong>: Schuler <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=hjusAsvFs0Y&amp;list=PLHwcNmUwNl9Q&amp;index=1&amp;pp=iAQB">unpacks a two-part shift</a> transforming the industry: cloud-native formats are becoming the dominant way spatial data is managed, while AI and agentic tools are rapidly becoming how users discover, parse, and visualize it. His core argument is that the second shift accelerates the first. Even if we don't yet know which AI tools will win, we know how they access data: scanning massive volumes efficiently and pulling only the bytes they need without overhead, which is exactly what cloud-native formats were built to do. </p>
+<p><strong>Boring at Scale: Consistency as Public Infrastructure (Katie Baynes)</strong>: In a tech landscape obsessed with shiny new tools, Baynes <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=81Zr2fYtl2M&amp;list=PLHwcNmUwNl9Q&amp;index=2&amp;pp=iAQB">makes a compelling case</a> for the quiet, unglamorous work of public data archives. A calibrated, continuously maintained Earth observation record takes fifty years to build, cannot be reconstructed if it lapses, and has no pure market incentive to sustain it. Making that record trusted, durable, and usable is a foundational public obligation.</p>
+<p><strong>Using AI Without Losing Your Soul (Drew Breunig):</strong> Closing out the forum, Breunig <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=qqSw23XQTxc&amp;list=PLHwcNmUwNl9Q&amp;index=3&amp;pp=iAQB">delivers a thoughtful playbook</a> for working alongside AI without flattening your own creativity. Drawing a line from historical creative prompts like the <em>I Ching</em> and Brian Eno's <em>Oblique Strategies</em> to modern models, he advises practitioners to "make the model weird, then prune what comes back," put in real effort when it matters, and remember that some questions are invitations to talk to another person rather than query a machine.</p>
+<p><strong>Fireside Chat with David X. Cohen</strong>: Hosted by Jed Sundwall, this 40-minute <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=dwznJwdShow&amp;list=PLHwcNmUwNl9Q&amp;index=4&amp;pp=iAQB">conversation</a> with Radiant Earth board member David X. Cohen rounds out the mainstage lineup.</p>
+<p><strong>Three Tracks, One Ecosystem</strong><br>
+Before diving into individual sessions, the <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLT0Tvdin5q5U">Track Introductions playlist</a> offers a brisk 25-minute roadmap to how the community organized this year's program:</p>
+<p><strong>Track 1 -- <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=kj2l48dakKk&amp;list=PLHwcNmUwNl9Q&amp;index=6&amp;pp=iAQB">On-ramp to Cloud-Native Geospatial</a> (Amy Steiker)</strong>: Designed to lower the barrier to entry for teams modernizing their spatial stacks.</p>
+<p><strong>Track 2 -- <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=HosJMezokdg&amp;list=PLHwcNmUwNl9Q&amp;index=7&amp;pp=iAQB">Cloud-Native Geospatial in Practice</a> (David Bianco)</strong>: Focused on battle-tested production stories and hard-won lessons from teams running cloud-native systems in the wild.</p>
+<p><strong>Track 3 -- <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=wzGCV_Kty4c&amp;list=PLHwcNmUwNl9Q&amp;index=8&amp;pp=iAQB">Building Resilient Data Ecosystems</a> (Alex Leith)</strong>: Looking beyond individual formats to the governance, tooling, and community practices that keep spatial ecosystems thriving.</p>
+<p><strong>Standout Technical &amp; Lightning Talks to Bookmark</strong><br>
+Beyond the mainstage, the newly uploaded sessions are packed with sharp architectural thinking and real-world migrations, some interesting examples:</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=WceQGbvCNqs&amp;list=PLHwcNmUwNl9Q&amp;index=27&amp;pp=iAQB">Introducing Portolan</a> (Nissim Lebovits)</strong>: One of the most buzzed-about efforts at the forum, Portolan proposes a modern, open Spatial Data Infrastructure specification built for cheap object storage and the age of AI. By incorporating READMEs and AGENTS.md files alongside cloud-native data, it is designed to be effortlessly navigable by both humans and autonomous agents.</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=gjT0kk6_PVk&amp;list=PLHwcNmUwNl9Q&amp;index=21&amp;pp=iAQB">Anatomy of a File</a> (Jarrett Keifer)</strong>: Why do we treat raster, vector, and point cloud formats as completely separate islands? Keifer strips file formats down to first principles: chunking, indexing, encoding, and metadata, to show that their underlying architectures are remarkably consistent, challenging the community to rethink the walls we've built between our tools.</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=lzH4ZnxC_VM&amp;list=PLHwcNmUwNl9Q&amp;index=30&amp;pp=iAQB">Mapping the World as a Digital Public Good</a> (Isaac Corley)</strong>: A fast-paced tour of Fields of the World, Features of the World, and Benchmarks of the World, detailing how planetary-scale open datasets are being built and where they are headed next.</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=-hQp9QrDsnU&amp;list=PLHwcNmUwNl9Q&amp;index=15&amp;pp=iAQB">From Layer Name Guessing to Cloud-Native Discovery</a> (Giovanni Romero)</strong>: A practical blueprint for untangling legacy GIS bottlenecks by cleanly separating programmatic discovery (STAC), cloud-native raster storage (COGs), and browser map serving (GeoServer).</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=9gMhaHfAqqA&amp;list=PLHwcNmUwNl9Q&amp;index=25&amp;pp=iAQB">Geospatial Technology Radar</a> (Jason Gilman)</strong>: A timely pulse check on the rapidly evolving landscape of open-source tools and community standards in 2026, worth pairing with his companion talk, Towards an Agentic Queryable Earth.</p>
+<p><strong><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=qG7k6M3ztBs&amp;list=PLHwcNmUwNl9Q&amp;index=31&amp;pp=iAQB">From Uploads to Impact</a> (Brad Andrick)</strong>: A candid look at how adopting cloud-native defaults helps organizations like Earth Genome spend less time wrangling data plumbing and more time driving real-world impact.</p>
+<p>You will also find deep dives into <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=CItTYmyAhxk&amp;list=PLHwcNmUwNl9Q&amp;index=22&amp;pp=iAQB">Zarr for Level 2 data collections</a> (Tom Nicholas &amp; Sean Harkins), <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=XA4r9IGWFDg&amp;list=PLHwcNmUwNl9Q&amp;index=29&amp;pp=iAQB">exploring geospatial embeddings via web apps</a> (Denys Godwin), <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=djrOfhyMuE0&amp;list=PLHwcNmUwNl9Q&amp;index=26&amp;pp=iAQB">accelerating plot-level supply-chain analytics</a> from days to minutes (Jake Wilkins), and <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=FSVpoQ8e8U8&amp;list=PLHwcNmUwNl9Q&amp;index=19&amp;pp=iAQB">cloud-native access to NOAA's VIIRS dataset</a> (Philip Casey).</p>
+<p><strong>Dive Into the Playlists</strong><br>
+Whether you have five minutes for a lightning talk or an afternoon to catch up on the keynotes, you can explore the full set of newly posted playlists here:</p>
+<p>Keynotes &amp; Fireside Chat: <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLeHDfb_6cSy0">https://www.youtube.com/playlist?list=PLeHDfb_6cSy0</a> </p>
+<p>Track Introductions: <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLeHDfb_6cSy0">https://www.youtube.com/playlist?list=PLT0Tvdin5q5U</a> </p>
+<p>CNG 2026 Lightning Talks Playlist: <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLLSuIKDFNXxU">https://www.youtube.com/playlist?list=PLLSuIKDFNXxU</a></p>
+<p>Full CNG 2026 Playlist: <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLLSuIKDFNXxU">https://www.youtube.com/playlist?list=PLHwcNmUwNl9Q</a></p>
+<p>The shift from legacy file silos to open, cloud-native, AI-ready spatial data is happening in real time. Pick a playlist, hit play, and see what the community is building next.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>Happy GIS Day 2026!</title>
+                <link>https://davidgsmith.net/thoughts/happy-gis-day-2026.html</link>
+                <guid>https://davidgsmith.net/thoughts/happy-gis-day-2026.html</guid>
+                <pubDate>Wed, 18 Nov 2026 14:59:29 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>Happy GIS Day 2026! Today, November 18, 2026, the global geospatial community is celebrating the people who turn spatial data into real-world action:...</description>
+                <category>Cloud-Native Geospatial</category>
+            <category>Earth Observation</category>
+            <category>GeoAI</category>
+            <category>Geospatial</category>
+            <category>Open Source GIS</category>
+            <category>Spatial Data Infrastructure</category>
+            <category>Spatial SQL</category>
+            <category>Spatial Statistics</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/gisday-mwm8wm4u-635e6ed0.png" />
+                <content:encoded><![CDATA[<p><strong>Happy GIS Day 2026!</strong><br>
+<img alt="GIS Day 2026" src="https://davidgsmith.net/thoughts/images/gisday-mwm8wm4u-635e6ed0.png"></p>
+<p>Today, <strong>November 18, 2026</strong>, the global geospatial community is celebrating the people who turn spatial data into real-world action: cartographers, GIS analysts, remote sensing specialists, developers, data engineers, and the many others who make maps useful.</p>
+<p>If you've spent any time in the geospatial world this year, you know 2026 has felt like more than a routine cycle of software updates. It's been a year where several important trends have continued to converge: cloud-native data formats, GeoAI, higher-frequency Earth observation, and digital twins that are becoming practical operational tools rather than just glossy demonstrations.</p>
+<p>Here are a few of the biggest themes shaping GIS and remote sensing right now.</p>
+<p><strong>1. GeoAI and Earth Observation Embeddings Are Becoming Practical</strong></p>
+<p>AI in GIS has been talked about for years, but the big shift is that it's moving from proof-of-concept to workflow.</p>
+<p>Instead of only running classic tasks like object detection, change detection, or semantic segmentation on a single raster at a time, teams are increasingly using <strong>foundation models</strong>, <strong>multimodal Earth observation models</strong>, and <strong>embeddings</strong> to represent spatial data in a way machines can search, compare, and cluster more efficiently.</p>
+<p>That matters because geospatial data is inherently messy: it's multi-resolution, multi-temporal, and often multi-sensor. A single analysis might combine optical imagery, radar, elevation, vector boundaries, and field observations. Embedding-based approaches help bridge those data types and make large-scale search and classification much faster.</p>
+<p>This is where open geospatial standards are especially important:</p>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://geoparquet.org/">GeoParquet</a> for vector data in analytical pipelines  </li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://geozarr.org/">GeoZarr</a> for chunked, cloud-friendly multidimensional raster and array data  </li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://stacspec.org/">STAC</a> for cataloging and discovering Earth observation assets  </li>
+</ul>
+<p>And for web mapping, <a target="_blank" rel="noopener noreferrer" href="https://protomaps.com/docs/pmtiles/">PMTiles</a> has become an especially useful format for serving tiled basemaps and layers efficiently from object storage. It's a nice example of the broader shift toward formats designed for cheap, fast, scalable delivery without the overhead of traditional tile servers.</p>
+<p>In practice, these tools make it easier to ask questions like:</p>
+<ul>
+<li>Where did land cover change most rapidly over the last five years?</li>
+<li>Which areas look most similar to known flood-prone zones?</li>
+<li>Can we automatically prioritize parcels or assets that match a particular risk profile?</li>
+</ul>
+<p>That's the real value of GeoAI: not replacing GIS work, but making large-scale geospatial analysis more searchable, scalable, and repeatable.</p>
+<p><strong>2. Cloud-Native Geospatial Is No Longer a Niche Pattern</strong></p>
+<p>The old workflow: download huge files, reproject them locally, convert them again, and hope your laptop survives is steadily being replaced by cloud-native methods.</p>
+<p>For imagery, <a target="_blank" rel="noopener noreferrer" href="https://cogeo.org/">Cloud-Optimized GeoTIFFs (COGs)</a> remain one of the most useful formats because they let clients read only the portions of a raster they need. For discovery and delivery, <a target="_blank" rel="noopener noreferrer" href="https://stacspec.org/">STAC</a> has become a foundational standard. For tabular + geometry-rich analytics, <a target="_blank" rel="noopener noreferrer" href="https://geoparquet.org/">GeoParquet</a> is increasingly the format people reach for when they want GIS data to play nicely with modern analytics stacks. And for lightweight, fast web delivery of tiled data, PMTiles is helping simplify how map tiles are stored and shared.</p>
+<p>The bigger shift is architectural. Spatial data is no longer confined to desktop GIS tools. It's being queried in cloud object storage, data lakehouse platforms, and distributed compute environments alongside non-spatial data.</p>
+<p>That's important because geospatial analysis often lives at the intersection of GIS and data engineering:</p>
+<ul>
+<li>GIS teams need speed and scale.</li>
+<li>Data teams need geometry-aware tools.</li>
+<li>Everyone wants fewer conversions and less data duplication.</li>
+</ul>
+<p>Cloud-native geospatial is helping close that gap.</p>
+<p><strong>3. Earth Observation Is Getting More Frequent, More Diverse, and More Operational</strong></p>
+<p>Remote sensing continues to mature in three big ways:</p>
+<ol>
+<li>More revisit opportunities  </li>
+<li>More sensor diversity  </li>
+<li>More operational use  </li>
+</ol>
+<p>Public missions and commercial constellations are both contributing to that growth. Good examples include:</p>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.copernicus.eu/en/about-copernicus/infrastructure/discover-our-satellites">Copernicus Sentinel missions</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://earth.esa.int/eogateway/">ESA Earth observation missions</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.earthdata.nasa.gov/">NASA Earthdata</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.iceye.com/">ICEYE</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.planet.com/">Planet</a></li>
+</ul>
+<p>What's exciting is not just the imagery itself, but the ability to combine optical, SAR, thermal, elevation, and field data into richer analytics. SAR, for example, is especially valuable when cloud cover makes optical imagery unreliable. Optical imagery, meanwhile, remains essential for land cover, vegetation, and visual interpretation.</p>
+<p>The result is a geospatial workflow that's becoming more timely and more resilient:</p>
+<ul>
+<li>disaster response teams can monitor change faster,</li>
+<li>environmental analysts can track conditions more continuously,</li>
+<li>and agencies can make better decisions with fresher data.</li>
+</ul>
+<p><strong>4. Digital Twins Are Moving From Buzzword to Use Case</strong></p>
+<p>Digital twins have been hyped for a while, but in geospatial work they're becoming more concrete.</p>
+<p>At their best, a digital twin is a living spatial model of an asset, system, or environment -- built from GIS layers, sensor feeds, inspection data, operational systems, and sometimes simulation outputs. Instead of just showing where something is, it helps answer what is happening, what changed, and what happens next.</p>
+<p>That's why they're showing up in:</p>
+<ul>
+<li>utilities and infrastructure management</li>
+<li>transportation planning</li>
+<li>urban resilience and climate adaptation</li>
+<li>campus and facility operations</li>
+<li>construction and asset lifecycle management</li>
+</ul>
+<p>The technology stack behind digital twins is also getting stronger:</p>
+<ul>
+<li>drones with LiDAR, thermal, and multispectral sensors</li>
+<li>real-time IoT feeds</li>
+<li>3D web visualization</li>
+<li>cloud-based analytics and simulation</li>
+<li>interoperable geospatial standards</li>
+</ul>
+<p>The best digital twins aren't just beautiful visualizations. They're operational decision tools.</p>
+<p><strong>Why GIS Day Still Matters</strong></p>
+<p>GIS Day has always been about more than maps. It's about spatial thinking: understanding how places, systems, and people are connected.</p>
+<p>That matters even more now. As spatial data gets larger, AI gets more capable, and Earth observation gets more continuous, the human role in GIS becomes even more important:</p>
+<ul>
+<li>asking the right questions,</li>
+<li>validating the outputs,</li>
+<li>understanding uncertainty,</li>
+<li>and making sure the results support real decisions.</li>
+</ul>
+<p>So whether you're hosting a map gallery, teaching someone their first web map, debugging a spatial pipeline, or just celebrating the power of place, take a second to appreciate how far the field has come.</p>
+<p><strong>Happy GIS Day 2026!</strong></p>]]></content:encoded>
+            </item>
+            <item>
+                <title>Cloud-Native Map Tiles With No Drama</title>
+                <link>https://davidgsmith.net/thoughts/cloud-native-map-tiles-with-no-drama.html</link>
+                <guid>https://davidgsmith.net/thoughts/cloud-native-map-tiles-with-no-drama.html</guid>
+                <pubDate>Mon, 16 Nov 2026 23:00:41 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>For a long time, running your own map service was a real chore. You didn&#x27;t just need map data. You needed tile servers. Databases. Caches. Load balancing....</description>
+                <category>Cloud-Native Geospatial</category>
+            <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Geospatial</category>
+            <category>Open Source GIS</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/pmtiles-mwjv8mdx-1574775e.png" />
+                <content:encoded><![CDATA[<p>For a long time, running your own map service was a real chore.</p>
+<p>You didn't just need map data. You needed tile servers. Databases. Caches. Load balancing. Monitoring. Backups. Documentation that hadn't been updated since someone was listening to dubstep unironically. If your project suddenly got attention, congratulations: now you had infrastructure problems too.</p>
+<p>That's why so many teams ended up on commercial mapping platforms. They worked, they scaled, and they let developers focus on building products instead of running geospatial infrastructure.</p>
+<p>The tradeoff was always cost.</p>
+<p>A map isn't particularly expensive when a few hundred people use it. The challenge comes when success arrives. Suddenly every pan, zoom, and page load is flowing through somebody else's pricing model.</p>
+<p>What's interesting about PMTiles and the broader <a target="_blank" rel="noopener noreferrer" href="https://protomaps.com/">Protomaps ecosystem</a> is that they challenge the assumption that a map service needs to be a service at all.<br>
+<img alt="PMTiles" src="https://davidgsmith.net/thoughts/images/pmtiles-mwjv8mdx-1574775e.png"><br>
+Instead of standing up a dedicated tile server, a PMTiles map can exist as a single file.  That's the part that initially sounds wrong.</p>
+<p>We're conditioned to think modern cloud applications require fleets of containers, databases, message queues, and layers upon layers of abstraction. Then along comes a geospatial format that says: here's one file containing all your tiles. Put it in object storage. Serve it through a CDN. You're done.</p>
+<p>And remarkably, that's not a shortcut or a hack.   Bruce Ro&#776;ttgers lays it out pragmatically in his article Protomaps: <a target="_blank" rel="noopener noreferrer" href="https://bruceroettgers.eu/blog/protomaps/">Self-hosting map tiles has gotten cheap and easy</a></p>
+<p>PMTiles takes advantage of HTTP range requests, allowing clients to retrieve only the portions of the file they actually need. When combined with a CDN that understands and caches those range requests, the result behaves much like a traditional tile service. Except there isn't a tile server in the middle.</p>
+<p>The architecture ends up looking almost absurdly simple:</p>
+<ul>
+<li>Map data becomes a static artifact.</li>
+<li>Object storage becomes the origin.</li>
+<li>The CDN becomes the distribution layer.</li>
+<li>The browser becomes the client.</li>
+</ul>
+<p>No Kubernetes cluster. No EC2 instances. No GIS application server quietly consuming memory somewhere.</p>
+<p>Just a file.</p>
+<p>That's cloud-native geospatial in its most pragmatic form.</p>
+<p>There's a tendency to associate "cloud-native" with complexity. Containers, orchestration platforms, service meshes, and a growing collection of YAML files often dominate the conversation. But the original promise of cloud computing wasn't complexity. It was reducing operational overhead.</p>
+<p>A PMTiles deployment fulfills that promise surprisingly well.</p>
+<p>The infrastructure scales automatically because object storage and CDNs already scale. Availability comes from services that are designed to serve large static assets globally. Costs become predictable because you're paying primarily for storage and bandwidth.</p>
+<p>As Bruce Ro&#776;ttgers points out, hosting a world-scale map can cost only a few dollars per month in storage, while bandwidth costs remain tiny for typical usage. In many scenarios, the economics compare extremely favorably against traditional commercial mapping platforms.</p>
+<p>That's not just a cost optimization story.  It's an architectural one.</p>
+<p>Cloud-native geospatial has spent years moving functionality closer to users. First through distributed tile servers, then through managed platforms, and now increasingly through static assets delivered directly from edge infrastructure.</p>
+<p>The map becomes content.  And content is something the modern web is very, very good at serving.</p>
+<p>What's especially appealing is how this lowers the barrier for small projects. An independent developer, nonprofit, local government, research group, or hobbyist no longer needs significant operational expertise to publish high-quality maps. If you can upload a file to an object store and configure a CDN, you can operate infrastructure that would have seemed impossibly sophisticated not that long ago.</p>
+<p>There will always be use cases that need dynamic rendering, real-time updates, complex spatial analysis, or bespoke server-side processing.</p>
+<p>But not every map is that map.</p>
+<p>A surprising number of applications simply need a reliable basemap that's available everywhere, performs well, and doesn't generate anxiety every time someone checks the monthly bill.</p>
+<p>For those projects, PMTiles represents a refreshing reminder that innovation doesn't always mean adding more layers.</p>
+<p>Sometimes the most cloud-native architecture is the one that deletes half the architecture.</p>
+<p>And there's something deeply satisfying about realizing that your globally distributed map service is, at its core, just a file sitting in a bucket.</p>]]></content:encoded>
+            </item>
+            <item>
+                <title>The latest issue of my weekly Geospatial Technology Briefing is now live.</title>
+                <link>https://davidgsmith.net/thoughts/the-latest-issue-of-my-weekly-geospatial-technology-briefing-is-now-live.html</link>
+                <guid>https://davidgsmith.net/thoughts/the-latest-issue-of-my-weekly-geospatial-technology-briefing-is-now-live.html</guid>
+                <pubDate>Sun, 15 Nov 2026 20:20:21 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>My weekly newsletter is now live and available for subscribing. This week&#x27;s newsletter highlights notable developments, trends, and observations from across...</description>
+                
+                <content:encoded><![CDATA[<p>My weekly newsletter is now live and available for subscribing.</p>
+<p>This week's newsletter highlights notable developments, trends, and observations from across the geospatial technology landscape. If you're interested in GIS, mapping, remote sensing, geospatial AI, or location intelligence, I invite you to take a look.</p>
+<p>Read the latest issue and explore past editions here:</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/newsletter/">https://davidgsmith.net/newsletter/</a></p>
+<p>Thanks for reading and sharing with others who may find it valuable.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>GeoAI Imagery Data Pipelines</title>
                 <link>https://davidgsmith.net/thoughts/geoai-imagery-data-pipelines.html</link>
@@ -91,7 +740,7 @@ The system understands the difference between data types. Spectral reflectance b
             <media:thumbnail url="https://duckdb.org/images/blog/local-analytics/italy-wine-suitability-with-sidebar.webp" />
                 <content:encoded><![CDATA[<p>DuckDB's latest piece on local analytics is compelling because it doesn't just argue for a faster query engine. It argues for a different shape of software.</p>
 <p>That's the deeper point in the article, <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/2026/11/12/local-analytics-without-a-database-server">"Local Analytics Doesn't Need a Database Server."</a> The obvious takeaway is technical: DuckDB can run in the browser, on the desktop, or embedded inside an app, so you don't have to stand up a separate database service for every analytics experience. <strong>But the more interesting implication is architectural.</strong> DuckDB is helping make analytics <em>feel like a property of the application itself rather than a dependency the application talks to over the network.</em></p>
-<p>That shift matters.</p>
+<p>That shift matters.  </p>
 <p>For years, most analytics tooling has been built around the assumption that data lives somewhere else. Even when the workload is exploratory or interactive, the answer has often been to move the computation toward centralized infrastructure. The article pushes back on that instinct. It shows that for a surprising number of use cases, especially spatial analytics and graph exploration, the best place to run the query is right next to the user.</p>
 <p>I think that's why the examples in the article land so well. <a target="_blank" rel="noopener noreferrer" href="https://flowmap.city/">Flowmap City</a>, <a target="_blank" rel="noopener noreferrer" href="https://ilya.boyandin.me/p/fsq-spatial-desktop">Foursquare Spatial Desktop</a>, and <a target="_blank" rel="noopener noreferrer" href="https://cosmograph.app/">Cosmograph</a> aren't contrived demos. They're the kind of applications where latency, interactivity, and user autonomy actually matter. In those contexts, local execution isn't just elegant. It changes what the product can be.<br>
 <img alt="Foursquare Spatial Desktop" src="https://duckdb.org/images/blog/local-analytics/italy-wine-suitability-with-sidebar.webp"></p>
