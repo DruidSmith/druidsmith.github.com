@@ -1,22 +1,23 @@
 import html
 import json
+import os
 import re
+import unicodedata
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
+
 import bleach
 import markdown
-import shutil
-from pathlib import Path
-from datetime import datetime, timezone
-from urllib.parse import urlparse
-import unicodedata
-import urllib.request
-import urllib.parse
-import os
 
 # Anchor paths to the script's directory
 BASE_DIR = Path(__file__).resolve().parent
-POSTS_FILE = BASE_DIR / "posts.json"
 THOUGHTS_DIR = BASE_DIR / "thoughts"
 DEFAULT_OG_IMAGE = "https://davidgsmith.net/images/DaveSmithrPortrait.jpg"
+LOCAL_TZ = ZoneInfo("America/New_York")
 
 # Central configuration for newsletter signup endpoint
 NEWSLETTER_FORM_ACTION = "https://webhook.davidgsmith.net/webhook/subscriber-capture"
@@ -57,19 +58,41 @@ PLATFORM_ALT_TEXT = {
     "post": "Blog post icon",
 }
 
+PLATFORM_LABELS = {
+    "linkedin": "LinkedIn",
+    "twitter": "X / Twitter",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "threads": "Threads",
+    "medium": "Medium",
+    "github": "GitHub",
+    "bluesky": "Bluesky",
+    "mastodon": "Mastodon",
+    "post": "David G. Smith",
+}
+
 def slugify(title):
     return re.sub(r'[-\s]+', '-', re.sub(r'[^\w\s-]', '', title.lower())).strip('-')
 
 def platform_for_url(url):
-    if not url: return "post"
+    if not url:
+        return "post"
     hostname = urlparse(url).netloc.lower().removeprefix("www.")
-    if "davidgsmith.net" in hostname: return "post"
-    if "linkedin.com" in hostname: return "linkedin"
-    if hostname in {"twitter.com", "x.com"}: return "twitter"
-    if "bsky.app" in hostname: return "bluesky"
-    if "mastodon" in hostname or hostname.endswith(".social") or hostname.endswith(".io"): return "mastodon"
+    if "davidgsmith.net" in hostname:
+        return "post"
+    if "linkedin.com" in hostname:
+        return "linkedin"
+    if hostname in {"twitter.com", "x.com"}:
+        return "twitter"
+    if "bsky.app" in hostname:
+        return "bluesky"
+    if "mastodon" in hostname or hostname.endswith(".social"):
+        return "mastodon"
     for platform in ("facebook", "instagram", "youtube", "tiktok", "threads", "medium", "github"):
-        if platform in hostname: return platform
+        if platform in hostname:
+            return platform
     return "post"
 
 def parse_and_normalize_date(date_str):
@@ -79,28 +102,62 @@ def parse_and_normalize_date(date_str):
         date_str += "Z"
     return datetime.fromisoformat(date_str.replace("Z", "+00:00")).astimezone(timezone.utc)
 
+def render_markdown(text):
+    rendered = markdown.markdown(
+        text,
+        extensions=["extra", "tables", "nl2br", "sane_lists"],
+        output_format="html"
+    )
+
+    allowed_tags = set(bleach.sanitizer.ALLOWED_TAGS).union({
+        "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+        "blockquote", "pre", "code", "ul", "ol", "li", "strong", "em", "img",
+        "table", "thead", "tbody", "tfoot", "tr", "th", "td"
+    })
+
+    allowed_attributes = {
+        "a": ["href", "title", "target", "rel"],
+        "code": ["class"],
+        "img": ["src", "alt", "title", "class", "loading"],
+        "th": ["align", "class"],
+        "td": ["align", "class"]
+    }
+
+    cleaned = bleach.clean(
+        rendered,
+        tags=allowed_tags,
+        attributes=allowed_attributes,
+        protocols=["http", "https", "mailto"],
+        strip=True
+    )
+    return re.sub(r'<a\b(?![^>]*\btarget=)', '<a target="_blank" rel="noopener noreferrer"', cleaned)
+
 def load_posts():
     seen_slugs = set()
     normalized_posts = []
-    
-    # Iterate over all yearly sharded files instead of a single posts.json
-    for filepath in BASE_DIR.glob("posts-*.json"):
+
+    # Iterate over all yearly sharded files in deterministic order
+    for filepath in sorted(BASE_DIR.glob("posts-*.json")):
         with filepath.open(encoding="utf-8") as posts_file:
             try:
                 raw_posts = json.load(posts_file)
             except json.JSONDecodeError:
-                continue # Skip empty or malformed files
-            
+                continue  # Skip empty or malformed files
+
         for post in raw_posts:
             # Standardize required & optional fields
             post.setdefault("type", "BlogPosting")
             if not post.get("url") or "davidgsmith.net" in post.get("url", ""):
                 post["url"] = ""
-                
-            # Parse and anchor UTC dates
+
+            # Parse UTC date for feeds/schema and local Eastern date for display/archives
             dt = parse_and_normalize_date(post.get("date"))
             post["_dt"] = dt
-            
+            post["_local_dt"] = dt.astimezone(LOCAL_TZ)
+
+            # Render Markdown once per post
+            post["_html"] = render_markdown(post.get("body", ""))
+
             # Check slugs for collisions
             base_slug = slugify(post.get("title", "Untitled"))
             slug = base_slug
@@ -110,40 +167,10 @@ def load_posts():
                 counter += 1
             seen_slugs.add(slug)
             post["_slug"] = slug
-            
-            normalized_posts.append(post)
-            
-    return sorted(normalized_posts, key=lambda p: p["_dt"], reverse=True)
 
-def render_markdown(text):
-    rendered = markdown.markdown(
-        text, 
-        extensions=["extra", "tables", "nl2br", "sane_lists"], 
-        output_format="html"
-    )
-    
-    allowed_tags = set(bleach.sanitizer.ALLOWED_TAGS).union({
-        "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
-        "blockquote", "pre", "code", "ul", "ol", "li", "strong", "em", "img",
-        "table", "thead", "tbody", "tfoot", "tr", "th", "td"
-    })
-    
-    allowed_attributes = {
-        "a": ["href", "title", "target", "rel"], 
-        "code": ["class"],
-        "img": ["src", "alt", "title", "class", "loading"],
-        "th": ["align", "class"],
-        "td": ["align", "class"]
-    }
-    
-    cleaned = bleach.clean(
-        rendered, 
-        tags=allowed_tags, 
-        attributes=allowed_attributes, 
-        protocols=["http", "https", "mailto"], 
-        strip=True
-    )
-    return re.sub(r'<a\b(?![^>]*\btarget=)', '<a target="_blank" rel="noopener noreferrer"', cleaned)
+            normalized_posts.append(post)
+
+    return sorted(normalized_posts, key=lambda p: p["_dt"], reverse=True)
 
 def calculate_reading_time(text):
     words = len(re.findall(r'\w+', text))
@@ -151,7 +178,8 @@ def calculate_reading_time(text):
     return f"{minutes} min read"
 
 def render_tag_badges(tags, size="normal"):
-    if not tags: return ""
+    if not tags:
+        return ""
     size_classes = "text-xs px-2.5 py-1" if size == "normal" else "text-[11px] px-2 py-0.5"
     badges = []
     for t in tags:
@@ -189,12 +217,12 @@ def render_share_bar(share_url, original_url, post_title="Thought by David G. Sm
     fb_url = urllib.parse.quote(f"{share_url}{sep}utm_source=facebook&utm_medium=social_share&utm_campaign=thoughts", safe="")
     bsky_url = urllib.parse.quote(f"{share_url}{sep}utm_source=bluesky&utm_medium=social_share&utm_campaign=thoughts", safe="")
     masto_url = urllib.parse.quote(f"{share_url}{sep}utm_source=mastodon&utm_medium=social_share&utm_campaign=thoughts", safe="")
-    
+
     email_share_link = f"{share_url}{sep}utm_source=email_share&utm_medium=social_share&utm_campaign=thoughts"
     email_subject = urllib.parse.quote(f"{post_title} — David G. Smith", safe="")
     email_body = urllib.parse.quote(f"I thought you might find this article by David G. Smith interesting:\n\n{post_title}\n{email_share_link}", safe="")
 
-    read_original_html = "<div></div>" 
+    read_original_html = "<div></div>"
     if original_url:
         orig_escaped = html.escape(original_url, quote=True)
         read_original_html = f"""
@@ -291,7 +319,7 @@ def render_in_article_cta(post=None):
                 Subscribe to the Technical &amp; Geospatial Intelligence Briefing
             </h3>
             <p class="text-sm text-gray-300 leading-relaxed">
-                Enjoyed this issue? Get the next one in your inbox. Every week, I synthesize the top cloud-native geospatial and data engineering articles, standout Google Research papers, and my latest essays.
+                Enjoyed this essay? Get the weekly briefing in your inbox. Every week, I synthesize the top cloud-native geospatial and data engineering articles, standout Google Research papers, and my latest writing.
             </p>
         </div>
         <div class="lg:col-span-5">
@@ -315,16 +343,16 @@ def extract_post_image(post):
     if post.get("image"):
         img = post["image"]
         return img if img.startswith("http") else f"https://davidgsmith.net{img}"
-    
+
     match = re.search(r'!\[.*?\]\((https?://[^\s\)]+|/[^\s\)]+)\)', post.get("body", ""))
     if match:
         img_url = match.group(1)
         return img_url if img_url.startswith("http") else f"https://davidgsmith.net{img_url}"
-        
+
     return DEFAULT_OG_IMAGE
 
 def create_text_excerpt(html_content, max_length=160):
-    plain_text = bleach.clean(html_content, tags=[], strip=True)
+    plain_text = html.unescape(bleach.clean(html_content, tags=[], strip=True))
     plain_text = re.sub(r'\s+', ' ', plain_text).strip()
     if len(plain_text) > max_length:
         return plain_text[:max_length].rsplit(' ', 1)[0] + '...'
@@ -334,7 +362,7 @@ def get_related_posts(current_post, all_posts, limit=3):
     current_tags = set(current_post.get("tags", []))
     current_slug = current_post["_slug"]
     candidates = []
-    
+
     for p in all_posts:
         if p["_slug"] == current_slug:
             continue
@@ -345,19 +373,19 @@ def get_related_posts(current_post, all_posts, limit=3):
             "shared_count": len(shared),
             "date": p["_dt"]
         })
-    
+
     candidates.sort(key=lambda x: (x["shared_count"], x["date"]), reverse=True)
     return [c["post"] for c in candidates[:limit]]
 
 def render_related_posts_section(related_posts):
-    if not related_posts: return ""
+    if not related_posts:
+        return ""
     cards = []
     for p in related_posts:
         slug = p["_slug"]
         title = html.escape(p.get("title", "Untitled"))
-        date_str = p["_dt"].strftime("%b %d, %Y")
-        body_html = render_markdown(p.get("body", ""))
-        excerpt = html.escape(create_text_excerpt(body_html, max_length=120))
+        date_str = p["_local_dt"].strftime("%b %d, %Y")
+        excerpt = html.escape(create_text_excerpt(p["_html"], max_length=120))
         reading_time = calculate_reading_time(p.get("body", ""))
         tags_html = render_tag_badges(p.get("tags", [])[:2], size="small")
 
@@ -417,7 +445,7 @@ def get_json_ld(post=None, collection_url=None, collection_name=None, collection
         modified_iso = post.get("last_modified", date_iso)
         tags = post.get("tags", [])
         body_text = post.get("body", "")
-        description = create_text_excerpt(render_markdown(body_text), max_length=160)
+        description = create_text_excerpt(post["_html"], max_length=160)
         post_image = extract_post_image(post)
         word_count = len(re.findall(r'\w+', body_text))
 
@@ -466,7 +494,7 @@ def get_json_ld(post=None, collection_url=None, collection_name=None, collection
         }
         if topic_name:
             collection_schema["about"] = {"@type": "Thing", "name": topic_name}
-            
+
         schema = [
             collection_schema,
             {
@@ -502,7 +530,7 @@ def get_json_ld(post=None, collection_url=None, collection_name=None, collection
                 ]
             }
         ]
-    
+
     serialized = json.dumps(schema, indent=2, ensure_ascii=False).replace("<", "\\u003c")
     return f'<script type="application/ld+json">\n{serialized}\n</script>'
 
@@ -549,8 +577,8 @@ def generate_nav_rail(posts, current_type=None, current_value=None):
 
     year_months = {}
     for post in posts:
-        year = post["_dt"].strftime("%Y")
-        month_abbr = post["_dt"].strftime("%b").upper()
+        year = post["_local_dt"].strftime("%Y")
+        month_abbr = post["_local_dt"].strftime("%b").upper()
         if year not in year_months:
             year_months[year] = set()
         year_months[year].add(month_abbr)
@@ -568,7 +596,7 @@ def generate_nav_rail(posts, current_type=None, current_value=None):
     for year in sorted_years:
         present_months = year_months[year]
         grid_cells = ""
-        for m_abbr, m_num in months_order:
+        for m_abbr, _ in months_order:
             if m_abbr in present_months:
                 is_active = (current_type == "month" and current_value == (year, m_abbr))
                 if is_active:
@@ -669,23 +697,23 @@ def render_post(post, is_standalone=False, prev_post=None, next_post=None, relat
     raw_title = post.get("title", "Untitled")
     title = html.escape(raw_title)
     slug = post["_slug"]
-    body = render_markdown(post.get("body", ""))
+    body = post["_html"]
     url = post.get("url", "")
     canonical_url = f"https://davidgsmith.net/thoughts/{slug}.html"
-    date = post["_dt"].strftime("%B %d, %Y")
+    date = post["_local_dt"].strftime("%B %d, %Y")
     reading_time = calculate_reading_time(post.get("body", ""))
-    
+
     platform = post.get("platform") or platform_for_url(url)
     icon = PLATFORM_ICONS.get(platform, PLATFORM_ICONS["post"])
     icon_alt = PLATFORM_ALT_TEXT.get(platform, PLATFORM_ALT_TEXT["post"])
-    label = platform.title() if platform != "twitter" else "X / Twitter"
-    
+    label = PLATFORM_LABELS.get(platform, platform.title())
+
     tags = post.get("tags", [])
     if platform == "post":
         origin_text = "Published by David G. Smith"
     else:
         origin_text = f"Originally published on {html.escape(label)}"
-        
+
     tags_html = render_tag_badges(tags, size="normal")
 
     if is_standalone:
@@ -762,15 +790,11 @@ def render_post(post, is_standalone=False, prev_post=None, next_post=None, relat
 def render_aggregator_card(post):
     title = html.escape(post.get("title", "Untitled"))
     slug = post["_slug"]
-    date = post["_dt"].strftime("%B %d, %Y")
+    date = post["_local_dt"].strftime("%B %d, %Y")
     reading_time = calculate_reading_time(post.get("body", ""))
-    
-    body_html = render_markdown(post.get("body", ""))
-    excerpt = create_text_excerpt(body_html, max_length=180)
-    
-    tags = post.get("tags", [])
-    tags_html = render_tag_badges(tags, size="small")
-    
+    excerpt = create_text_excerpt(post["_html"], max_length=180)
+    tags_html = render_tag_badges(post.get("tags", []), size="small")
+
     return f"""
     <article class="bg-white p-6 sm:p-7 border border-slate-200 rounded-lg shadow-md hover:shadow-xl hover:border-amber-300 transition-all flex flex-col justify-between">
         <div>
@@ -795,10 +819,11 @@ def render_aggregator_card(post):
     """
 
 def wrap_with_layout(title, main_content_html, nav_rail_html, json_ld="", canonical="", description="", og_meta=None, is_post=False, banner_title=None, banner_subtitle=None):
+    current_year = datetime.now(LOCAL_TZ).year
     canonical_escaped = html.escape(canonical, quote=True)
     canonical_tag = f'<link rel="canonical" href="{canonical_escaped}">' if canonical else ''
     meta_description = f'<meta name="description" content="{html.escape(description, quote=True)}">' if description else ''
-    
+
     og_html = ""
     if og_meta:
         extra_article_tags = ""
@@ -892,23 +917,23 @@ def wrap_with_layout(title, main_content_html, nav_rail_html, json_ld="", canoni
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-    tailwind.config = {{ 
-        theme: {{ 
-            extend: {{ 
-                fontFamily: {{ 
-                    sans: ['Inter', 'sans-serif'], 
-                    serif: ['Lora', 'serif'] 
-                }}, 
-                colors: {{ 
-                    brand: {{ 
-                        dark: '#0f172a', 
-                        muted: '#334155', 
+    tailwind.config = {{
+        theme: {{
+            extend: {{
+                fontFamily: {{
+                    sans: ['Inter', 'sans-serif'],
+                    serif: ['Lora', 'serif']
+                }},
+                colors: {{
+                    brand: {{
+                        dark: '#0f172a',
+                        muted: '#334155',
                         accent: '#b45309',
-                        light: '#f8fafc' 
-                    }} 
-                }} 
-            }} 
-        }} 
+                        light: '#f8fafc'
+                    }}
+                }}
+            }}
+        }}
     }}
 </script>
 <style>
@@ -1037,7 +1062,7 @@ def wrap_with_layout(title, main_content_html, nav_rail_html, json_ld="", canoni
             </div>
         </div>
         <div class="pt-6 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
-            <div>&copy; <span id="year"></span> David G. Smith. All rights reserved.</div>
+            <div>&copy; <span id="year">{current_year}</span> David G. Smith. All rights reserved.</div>
             <div class="flex flex-wrap justify-center gap-4">
                 <a href="https://www.linkedin.com/in/davidgsmith" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition-colors">LinkedIn</a>
                 <a href="https://www.amazon.com/stores/David-G-Smith/author/B0HH5CQD2F" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition-colors">Amazon Author</a>
@@ -1127,10 +1152,11 @@ def wrap_with_layout(title, main_content_html, nav_rail_html, json_ld="", canoni
 </html>"""
 
 def sanitize_feed_text(text):
-    if not text: return ""
+    if not text:
+        return ""
     normalized = unicodedata.normalize('NFKD', text)
     replacements = {
-        '‑': '-', '→': '->', '—': '--', 
+        '‑': '-', '→': '->', '—': '--',
         '“': '"', '”': '"', '‘': "'", '’': "'"
     }
     for old, new in replacements.items():
@@ -1141,7 +1167,7 @@ def generate_image_index():
     images_dir = THOUGHTS_DIR / "images"
     if not images_dir.exists():
         return
-    
+
     images = []
     # Sort files by modified time (newest first)
     for filepath in sorted(images_dir.glob("*.*"), key=os.path.getmtime, reverse=True):
@@ -1150,45 +1176,43 @@ def generate_image_index():
                 "name": filepath.name,
                 "url": f"https://davidgsmith.net/thoughts/images/{urllib.parse.quote(filepath.name)}"
             })
-            
+
     with open(BASE_DIR / "images-index.json", "w", encoding="utf-8") as f:
         json.dump(images, f)
-
 
 def generate_rss(posts):
     last_build_date = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
     rss_items = []
-    
-    for post in posts:
-            slug = post["_slug"]
-            pub_date = post["_dt"].strftime("%a, %d %b %Y %H:%M:%S +0000")
-            
-            html_body = render_markdown(post.get("body", ""))
-            html_body = sanitize_feed_text(html_body)
-            html_body = html_body.replace("]]>", "]]]]><![CDATA[>")
-            
-            excerpt = html.escape(create_text_excerpt(html_body))
-            safe_title = html.escape(sanitize_feed_text(post.get("title", "")))
-            
-            # Identify true post image to avoid using the OG default portrait in the RSS feed
-            media_tag = ""
-            img_src = post.get("image")
-            if not img_src:
-                match = re.search(r'!\[.*?\]\((https?://[^\s\)]+|/[^\s\)]+)\)', post.get("body", ""))
-                if match:
-                    img_src = match.group(1)
-                    
-            if img_src:
-                full_img_url = img_src if img_src.startswith("http") else f"https://davidgsmith.net{img_src}"
-                # Use media:thumbnail instead of media:content to prevent inline duplication
-                media_tag = f'\n            <media:thumbnail url="{html.escape(full_img_url)}" />'
-            
-            categories = "\n            ".join([
-                f"<category>{html.escape(tag)}</category>" 
-                for tag in post.get("tags", [])
-            ])
 
-            rss_items.append(f"""
+    for post in posts:
+        slug = post["_slug"]
+        pub_date = post["_dt"].strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+        html_body = sanitize_feed_text(post["_html"])
+        html_body = html_body.replace("]]>", "]]]]><![CDATA[>")
+
+        excerpt = html.escape(create_text_excerpt(html_body))
+        safe_title = html.escape(sanitize_feed_text(post.get("title", "")))
+
+        # Identify true post image to avoid using the OG default portrait in the RSS feed
+        media_tag = ""
+        img_src = post.get("image")
+        if not img_src:
+            match = re.search(r'!\[.*?\]\((https?://[^\s\)]+|/[^\s\)]+)\)', post.get("body", ""))
+            if match:
+                img_src = match.group(1)
+
+        if img_src:
+            full_img_url = img_src if img_src.startswith("http") else f"https://davidgsmith.net{img_src}"
+            # Use media:thumbnail instead of media:content to prevent inline duplication
+            media_tag = f'\n            <media:thumbnail url="{html.escape(full_img_url)}" />'
+
+        categories = "\n            ".join([
+            f"<category>{html.escape(tag)}</category>"
+            for tag in post.get("tags", [])
+        ])
+
+        rss_items.append(f"""
             <item>
                 <title>{safe_title}</title>
                 <link>https://davidgsmith.net/thoughts/{slug}.html</link>
@@ -1199,7 +1223,7 @@ def generate_rss(posts):
                 {categories}{media_tag}
                 <content:encoded><![CDATA[{html_body}]]></content:encoded>
             </item>""")
-        
+
     rss_feed = f"""<?xml version="1.0" encoding="UTF-8" ?>
         <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
         <channel>
@@ -1220,7 +1244,7 @@ def generate_rss(posts):
             {''.join(rss_items)}
         </channel>
         </rss>"""
-    
+
     with open(BASE_DIR / "rss.xml", "w", encoding="utf-8") as f:
         f.write(rss_feed.strip())
 
@@ -1266,15 +1290,17 @@ def generate_sitemap(posts, tag_slugs, month_slugs):
     <priority>0.85</priority>
   </url>"""
     ]
-    
+
     for post in posts:
         slug = post["_slug"]
+        lastmod = post["_local_dt"].strftime("%Y-%m-%d")
         entries.append(f"""  <url>
     <loc>https://davidgsmith.net/thoughts/{slug}.html</loc>
+    <lastmod>{lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>""")
-        
+
     for t in sorted(tag_slugs):
         entries.append(f"""  <url>
     <loc>https://davidgsmith.net/thoughts-{t}.html</loc>
@@ -1294,17 +1320,17 @@ def generate_sitemap(posts, tag_slugs, month_slugs):
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 {chr(10).join(entries)}
 </urlset>"""
-    
+
     with open(BASE_DIR / "sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap_xml.strip())
 
 def cleanup_stale_pages():
     THOUGHTS_DIR.mkdir(exist_ok=True)
-    
+
     # Safely remove ONLY generated HTML files, preserving thoughts/images/
     for filepath in THOUGHTS_DIR.glob("*.html"):
         filepath.unlink()
-        
+
     # Remove dynamically generated taxonomy/date root HTML files
     for filepath in BASE_DIR.glob("thoughts-*.html"):
         filepath.unlink()
@@ -1323,7 +1349,6 @@ def generate_post_index(posts):
     with open(BASE_DIR / "post-index.json", "w", encoding="utf-8") as f:
         json.dump(index_data, f)
 
-
 def inject_geospatial_pillar_posts(posts):
     pillar_path = BASE_DIR / "cloud-native-geospatial-stack.html"
     if not pillar_path.exists():
@@ -1338,9 +1363,8 @@ def inject_geospatial_pillar_posts(posts):
     for p in geo_posts:
         slug = p["_slug"]
         title = html.escape(p.get("title", "Untitled"))
-        date_str = p["_dt"].strftime("%b %d, %Y")
-        body_html = render_markdown(p.get("body", ""))
-        excerpt = html.escape(create_text_excerpt(body_html, max_length=220))
+        date_str = p["_local_dt"].strftime("%b %d, %Y")
+        excerpt = html.escape(create_text_excerpt(p["_html"], max_length=220))
         reading_time = calculate_reading_time(p.get("body", ""))
 
         tags_html = ""
@@ -1377,25 +1401,77 @@ def inject_geospatial_pillar_posts(posts):
             f.write(updated_content)
         print(f"✓ Successfully injected {len(geo_posts)} geospatial/DuckDB posts into {pillar_path.name}")
 
+def inject_homepage_posts(posts):
+    # Auto-detect index.html or alternative filenames in root
+    index_path = BASE_DIR / "index.html"
+    if not index_path.exists():
+        alt_path = BASE_DIR / "index_2.html"
+        if alt_path.exists():
+            index_path = alt_path
+        else:
+            print(f"⚠ Warning: Neither 'index.html' nor 'index_2.html' was found in {BASE_DIR}.")
+            return
+
+    recent_posts = posts[:3]
+    cards_html = ""
+
+    for p in recent_posts:
+        slug = p["_slug"]
+        title = html.escape(p.get("title", "Untitled"))
+        date_str = p["_local_dt"].strftime("%b %d, %Y")
+        excerpt = html.escape(create_text_excerpt(p["_html"], max_length=350))
+
+        tags_html = ""
+        for tag in p.get("tags", [])[:2]:
+            t_slug = slugify(tag)
+            tags_html += f'<a href="/thoughts-{t_slug}.html" class="inline-block px-2 py-0.5 mr-1.5 mb-3 text-[10px] font-semibold text-slate-300 bg-slate-800 border border-slate-700 rounded hover:text-white hover:border-brand-accent transition-colors">{html.escape(tag)}</a>'
+
+        tags_container = f'<div class="flex flex-wrap">{tags_html}</div>' if tags_html else ""
+
+        cards_html += f"""
+                <article class="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col shadow-xl hover:border-slate-700 transition-colors">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">{date_str}</span>
+                    <h3 class="text-lg font-serif font-medium text-white mb-2 leading-snug">
+                        <a href="thoughts/{slug}.html" class="hover:text-brand-accent transition-colors">{title}</a>
+                    </h3>
+                    {tags_container}
+                    <p class="text-sm text-gray-400 mb-5 flex-grow line-clamp-4">{excerpt}</p>
+                    <a href="thoughts/{slug}.html" class="text-xs font-semibold text-brand-accent hover:text-amber-500 mt-auto uppercase tracking-wide">Read More &rarr;</a>
+                </article>"""
+
+    with open(index_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    pattern = r"(<!-- LATEST_POSTS_INJECT_START -->).*?(<!-- LATEST_POSTS_INJECT_END -->)"
+
+    if not re.search(pattern, content, flags=re.DOTALL):
+        print("⚠ Warning: Could not find the <!-- LATEST_POSTS_INJECT_START --> markers in the HTML.")
+        return
+
+    updated_content = re.sub(
+        pattern,
+        lambda match: f"{match.group(1)}\n{cards_html}\n                {match.group(2)}",
+        content,
+        flags=re.DOTALL
+    )
+
+    with open(index_path, "w", encoding="utf-8") as f:
+        f.write(updated_content)
+
+    print(f"✓ Successfully injected {len(recent_posts)} recent posts with tags into {index_path.name}")
+
 def generate_html():
     # Purge old generated pages to prevent stale records from surviving
     cleanup_stale_pages()
-    
+
     posts = load_posts()
     inject_homepage_posts(posts)
     inject_geospatial_pillar_posts(posts)
-    
-    # Generate the new static post index for the editor
+
+    # Generate the static post index for the editor
     generate_post_index(posts)
-    
+
     all_tags = set()
-    # Ensure the root homepage is included since latest posts are injected into it
-    generated_urls = [
-        "https://davidgsmith.net/",
-        "https://davidgsmith.net/thoughts.html",
-        "https://davidgsmith.net/rss.xml"
-    ]
-    
     for post in posts:
         for t in post.get("tags", []):
             all_tags.add(t)
@@ -1408,21 +1484,20 @@ def generate_html():
     for index, post in enumerate(posts):
         slug = post["_slug"]
         canonical = f"https://davidgsmith.net/thoughts/{slug}.html"
-        generated_urls.append(canonical)
 
         prev_post = posts[index + 1] if index + 1 < total_posts else None
         next_post = posts[index - 1] if index > 0 else None
         related = get_related_posts(post, posts, limit=3)
 
         single_html = render_post(
-            post, 
-            is_standalone=True, 
-            prev_post=prev_post, 
-            next_post=next_post, 
+            post,
+            is_standalone=True,
+            prev_post=prev_post,
+            next_post=next_post,
             related_posts=related
         )
         json_ld_script = get_json_ld(post)
-        description = create_text_excerpt(render_markdown(post.get("body", "")), max_length=160)
+        description = create_text_excerpt(post["_html"], max_length=160)
         nav_rail = generate_nav_rail(posts)
         post_img = extract_post_image(post)
 
@@ -1435,7 +1510,7 @@ def generate_html():
             "published_time": post["_dt"].isoformat(),
             "tags": post.get("tags", [])
         }
-        
+
         page_html = wrap_with_layout(
             f"{post.get('title')} — David G. Smith",
             single_html,
@@ -1465,7 +1540,6 @@ def generate_html():
         """
         nav_rail = generate_nav_rail(posts, current_type="tag", current_value=tag)
         canonical = f"https://davidgsmith.net/thoughts-{t_slug}.html"
-        generated_urls.append(canonical)
         description = f"Explore perspectives and technical insights on {tag} by David G. Smith."
 
         og_metadata = {
@@ -1514,7 +1588,6 @@ def generate_html():
         """
         nav_rail = generate_nav_rail(posts, current_type="tag", current_value="untagged")
         canonical = "https://davidgsmith.net/thoughts-untagged.html"
-        generated_urls.append(canonical)
         description = "Explore uncategorized thoughts and insights by David G. Smith."
 
         og_metadata = {
@@ -1549,8 +1622,8 @@ def generate_html():
     # 3. Generate Month Aggregator Pages
     year_month_posts = {}
     for post in posts:
-        year = post["_dt"].strftime("%Y")
-        m_abbr = post["_dt"].strftime("%b").upper()
+        year = post["_local_dt"].strftime("%Y")
+        m_abbr = post["_local_dt"].strftime("%b").upper()
         key = (year, m_abbr)
         if key not in year_month_posts:
             year_month_posts[key] = []
@@ -1579,7 +1652,6 @@ def generate_html():
         """
         nav_rail = generate_nav_rail(posts, current_type="month", current_value=(year, m_abbr))
         canonical = f"https://davidgsmith.net/thoughts-{m_slug_suffix}.html"
-        generated_urls.append(canonical)
         description = f"Explore thoughts and insights published in {m_full} {year} by David G. Smith."
 
         og_metadata = {
@@ -1628,7 +1700,7 @@ def generate_html():
     nav_rail_index = generate_nav_rail(posts)
     json_ld_main = get_json_ld(None)
     main_description = "Latest perspectives on technical architecture, enterprise data, and critical thinking."
-    
+
     og_metadata_index = {
         "title": "Thoughts & Insights — David G. Smith",
         "description": main_description,
@@ -1653,7 +1725,8 @@ def generate_html():
     # Generate Feeds and Sitemaps
     generate_rss(posts)
     generate_sitemap(posts, tag_slugs, month_slugs)
-    # Submit only recently changed/injected pages to IndexNow instead of the entire archive
+
+    # Submit only recently changed/injected pages to IndexNow
     recent_slugs = [p["_slug"] for p in posts[:3]]
     targeted_urls = [
         "https://davidgsmith.net/",
@@ -1662,7 +1735,7 @@ def generate_html():
     ] + [f"https://davidgsmith.net/thoughts/{s}.html" for s in recent_slugs]
 
     return targeted_urls
-            
+
 def ping_websub_hub(feed_url="https://davidgsmith.net/rss.xml"):
     hub_url = "https://pubsubhubbub.appspot.com/publish"
     payload = {
@@ -1678,74 +1751,13 @@ def ping_websub_hub(feed_url="https://davidgsmith.net/rss.xml"):
             method='POST'
         )
         print(f"Sending WebSub publish signal for {feed_url}...")
-        with urllib.request.urlopen(request_wrapper) as response:
+        with urllib.request.urlopen(request_wrapper, timeout=15) as response:
             if response.status in (200, 204):
                 print("✓ Success! Google PubSubHubbub has been notified.")
             else:
                 print(f"⚠ Hub responded with an unexpected status: {response.status}")
     except Exception as error:
         print(f"✗ Failed to complete publish notification: {error}")
-
-def inject_homepage_posts(posts):
-    # Auto-detect index.html or alternative filenames in root
-    index_path = BASE_DIR / "index.html"
-    if not index_path.exists():
-        alt_path = BASE_DIR / "index_2.html"
-        if alt_path.exists():
-            index_path = alt_path
-        else:
-            print(f"⚠ Warning: Neither 'index.html' nor 'index_2.html' was found in {BASE_DIR}.")
-            return
-        
-    recent_posts = posts[:3]
-    cards_html = ""
-    
-    for p in recent_posts:
-        slug = p["_slug"]
-        title = html.escape(p.get("title", "Untitled"))
-        date_str = p["_dt"].strftime("%b %d, %Y")
-        body_html = render_markdown(p.get("body", ""))
-        excerpt = html.escape(create_text_excerpt(body_html, max_length=350))
-        
-        tags_html = ""
-        for tag in p.get("tags", [])[:2]:
-            t_slug = slugify(tag)
-            tags_html += f'<a href="/thoughts-{t_slug}.html" class="inline-block px-2 py-0.5 mr-1.5 mb-3 text-[10px] font-semibold text-slate-300 bg-slate-800 border border-slate-700 rounded hover:text-white hover:border-brand-accent transition-colors">{html.escape(tag)}</a>'
-        
-        tags_container = f'<div class="flex flex-wrap">{tags_html}</div>' if tags_html else ""
-        
-        cards_html += f"""
-                <article class="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col shadow-xl hover:border-slate-700 transition-colors">
-                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">{date_str}</span>
-                    <h3 class="text-lg font-serif font-medium text-white mb-2 leading-snug">
-                        <a href="thoughts/{slug}.html" class="hover:text-brand-accent transition-colors">{title}</a>
-                    </h3>
-                    {tags_container}
-                    <p class="text-sm text-gray-400 mb-5 flex-grow line-clamp-4">{excerpt}</p>
-                    <a href="thoughts/{slug}.html" class="text-xs font-semibold text-brand-accent hover:text-amber-500 mt-auto uppercase tracking-wide">Read More &rarr;</a>
-                </article>"""
-
-    with open(index_path, "r", encoding="utf-8") as f:
-        content = f.read()
-
-    pattern = r"(<!-- LATEST_POSTS_INJECT_START -->).*?(<!-- LATEST_POSTS_INJECT_END -->)"
-    
-    if not re.search(pattern, content, flags=re.DOTALL):
-        print("⚠ Warning: Could not find the <!-- LATEST_POSTS_INJECT_START --> markers in the HTML.")
-        return
-        
-    updated_content = re.sub(
-        pattern, 
-        lambda match: f"{match.group(1)}\n{cards_html}\n                {match.group(2)}", 
-        content, 
-        flags=re.DOTALL
-    )
-
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(updated_content)
-        
-    print(f"✓ Successfully injected {len(recent_posts)} recent posts with tags into {index_path.name}")
-
 
 def notify_indexnow(urls=None):
     key = os.environ.get("INDEXNOW_KEY")
@@ -1763,7 +1775,7 @@ def notify_indexnow(urls=None):
         "keyLocation": f"https://davidgsmith.net/{key}.txt",
         "urlList": url_list[:10000]
     }).encode("utf-8")
-    
+
     request_wrapper = urllib.request.Request(
         "https://api.indexnow.org/indexnow",
         data=payload,
