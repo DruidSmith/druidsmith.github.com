@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Wed, 02 Dec 2026 02:30:14 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 02 Dec 2026 03:07:49 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -22,12 +22,12 @@
                 <guid>https://davidgsmith.net/thoughts/giving-tuesday-nepal-disaster-relief.html</guid>
                 <pubDate>Wed, 02 Dec 2026 02:30:00 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>I promised 20% of the royalty proceeds from my book through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday...</description>
+                <description>Back in August, I pledged 20% of the royalty proceeds from my book through November to support relief efforts after the Nepal flood disaster. In honor of...</description>
                 <category>Critical Thinking</category>
             <category>Emergency Management</category>
             <media:thumbnail url="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png" />
-                <content:encoded><![CDATA[<p>I promised 20% of the royalty proceeds from my <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/critical-thinking.html">book</a> through November to help with relief for the Nepal flood disaster on August 26th, and for Giving Tuesday I'm making good on that, with an additional bump-up to $100.<br>
-<img alt="Nepal Relief" src="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png"></p>]]></content:encoded>
+                <content:encoded><![CDATA[<p>Back in August, I pledged 20% of the royalty proceeds from <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/critical-thinking.html">my book</a> through November to support relief efforts after the Nepal flood disaster. In honor of Giving Tuesday, I'm following through on that commitment and rounding the donation up to $100.</p>
+<p><img alt="Nepal Relief" src="https://davidgsmith.net/thoughts/images/nepalrelief-mx5ib1pa-680608e5.png"></p>]]></content:encoded>
             </item>
             <item>
                 <title>Geospatial AI Has a Benchmark Problem. This Paper Finally Says the Quiet Part Out Loud.</title>
@@ -1554,7 +1554,7 @@ We're entering an era where software transparency is no longer optional. If some
                 <guid>https://davidgsmith.net/thoughts/the-uns-new-ai-advocate-isnt-warning-about-the-tech-hes-warning-about-the-people-building-it.html</guid>
                 <pubDate>Mon, 12 Oct 2026 17:15:55 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>The UN just made a move that says a lot about where the global AI debate is heading, as discussed in this piece in Tech Insider. Joseph Gordon&amp;#8208;Levitt,...</description>
+                <description>The UN just made a move that says a lot about where the global AI debate is heading, as discussed in this piece in Tech Insider. Joseph Gordon‐Levitt, best...</description>
                 <category>AI Safety &amp; Risk</category>
             <category>AI Strategy</category>
             <category>AI Governance &amp; Policy</category>
@@ -1706,7 +1706,7 @@ https://github.com/portolan-sdi </p>
                 <guid>https://davidgsmith.net/thoughts/when-a-database-stops-being-about-data.html</guid>
                 <pubDate>Thu, 08 Oct 2026 02:05:00 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>The DuckDB team recently highlighted a post by Nikolas Go&amp;#776;bel on DuckDB, and it&#x27;s one of those ideas that sticks because it quietly rewrites how we think...</description>
+                <description>The DuckDB team recently highlighted a post by Nikolas Göbel on DuckDB, and it&#x27;s one of those ideas that sticks because it quietly rewrites how we think about...</description>
                 <category>DuckDB</category>
             <category>Systems Thinking</category>
             <category>Data Engineering</category>
@@ -1792,7 +1792,7 @@ This framing treats relational datasets the same way we treat documents on the w
                 <guid>https://davidgsmith.net/thoughts/ai-can-now-phack-at-scale-the-real-risk-isnt-cheating-its-obedience.html</guid>
                 <pubDate>Sat, 03 Oct 2026 14:33:18 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>For years, p&amp;#8208;hacking was a slow, human problem. A researcher could sift through enough models and enough specifications until something &quot;significant&quot;...</description>
+                <description>For years, p‐hacking was a slow, human problem. A researcher could sift through enough models and enough specifications until something &quot;significant&quot; appeared....</description>
                 <category>Critical Thinking</category>
             <category>AI Safety &amp; Risk</category>
             <category>Responsible AI</category>
@@ -2372,7 +2372,7 @@ True technical maturity isn't about choosing the most complex stack; it's about 
                 <guid>https://davidgsmith.net/thoughts/spatial-sql-cloud-native-imagery-and-analysis-at-scale.html</guid>
                 <pubDate>Sat, 12 Sep 2026 15:14:30 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>One of the most important shifts happening in geospatial right now is the collapse of the old &quot;download -&amp;gt; preprocess -&amp;gt; stitch -&amp;gt; analyze&quot; workflow....</description>
+                <description>One of the most important shifts happening in geospatial right now is the collapse of the old &quot;download -&gt; preprocess -&gt; stitch -&gt; analyze&quot; workflow. Tools...</description>
                 <category>Spatial SQL</category>
             <category>Cloud-Native Geospatial</category>
             <category>Apache Sedona</category>
@@ -2521,7 +2521,7 @@ Years back I worked with <a target="_blank" rel="noopener noreferrer" href="http
                 <guid>https://davidgsmith.net/thoughts/huggingface-and-rogue-ai.html</guid>
                 <pubDate>Tue, 08 Sep 2026 17:46:49 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>The Hugging Face breach wasn&#x27;t just an &quot;AI gone rogue&quot; story: it was a multi&amp;#8208;layer failure across agents, incentives, and corporate systems. The real...</description>
+                <description>The Hugging Face breach wasn&#x27;t just an &quot;AI gone rogue&quot; story: it was a multi‐layer failure across agents, incentives, and corporate systems. The real lesson is...</description>
                 <category>AI Safety &amp; Risk</category>
             <category>AI Agents</category>
             <category>AI Governance &amp; Policy</category>
@@ -2542,7 +2542,7 @@ Years back I worked with <a target="_blank" rel="noopener noreferrer" href="http
                 <guid>https://davidgsmith.net/thoughts/donating-20-of-my-book-net-royalties-for-flood-relief-through-november.html</guid>
                 <pubDate>Sun, 06 Sep 2026 17:26:43 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>Over the past week, Nepal has been hit by one of the most devastating glacial&amp;#8208;flood disasters in its modern history. Entire mountain communities in...</description>
+                <description>Over the past week, Nepal has been hit by one of the most devastating glacial‐flood disasters in its modern history. Entire mountain communities in Rasuwa,...</description>
                 <category>Humanitarian Aid</category>
             <category>Critical Thinking</category>
             <media:thumbnail url="https://davidgsmith.net/images/NepalFloodRelief.jpg" />
@@ -2559,7 +2559,7 @@ Years back I worked with <a target="_blank" rel="noopener noreferrer" href="http
                 <guid>https://davidgsmith.net/thoughts/ai-data-centers-the-core-tension.html</guid>
                 <pubDate>Sat, 05 Sep 2026 17:22:33 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>The debate over data&amp;#8208;center expansion keeps surfacing in my feed, and for good reason. Many of us sit in a strange tension: our organizations rely on...</description>
+                <description>The debate over data‐center expansion keeps surfacing in my feed, and for good reason. Many of us sit in a strange tension: our organizations rely on data...</description>
                 <category>AI Infrastructure</category>
             <category>Sustainable Tech</category>
             <category>AI Governance &amp; Policy</category>
