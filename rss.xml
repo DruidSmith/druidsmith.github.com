@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Thu, 03 Dec 2026 02:53:47 +0000</lastBuildDate>
+            <lastBuildDate>Thu, 03 Dec 2026 03:20:25 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -49,7 +49,7 @@ Here is what stands out from an engineering perspective:</p>
 <li><strong>Apache Iceberg v3 Support:</strong> Athena powered by DuckDB includes native support for <strong>Apache Iceberg v3</strong> tables, reinforcing the shift toward open table formats where multiple engines share a single copy of the data--a trend I explored recently in <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/the-end-of-data-copies-what-a-google-cloud-iceberg-demo-reveals-about-the-future-of-analytics.html">The End of Data Copies?</a>.</li>
 <li><strong>Apache Arrow and ADBC:</strong> AWS introduced a streaming Apache Arrow API alongside an Arrow Database Connectivity (ADBC) driver, allowing query results to stream directly into Python, data science workflows, and AI agents without costly serialization overhead.</li>
 </ul>
-<p>DuckDB Scales: Breaking the Single-Node Ceiling</p>
+<p><strong>DuckDB Scales: Breaking the Single-Node Ceiling</strong></p>
 <p>For years, the primary critique of DuckDB in enterprise architecture reviews was predictable: <em>"It's great until your workload outgrows a single machine."</em></p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/2026/12/01/duckdb-scales">DuckDB Scales</a> is the direct answer to that limitation. Available initially in preview inside Amazon Athena, DuckDB Scales is a DuckDB extension designed to scale a single query horizontally across multiple servers for workloads exceeding 100 TB, processing tens of terabytes in seconds.</p>
 <p>What makes the design compelling is its transparency:</p>
