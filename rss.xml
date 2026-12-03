@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Wed, 02 Dec 2026 22:06:24 +0000</lastBuildDate>
+            <lastBuildDate>Thu, 03 Dec 2026 02:53:47 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,65 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>From Laptop to Lakehouse: Why AWS Putting DuckDB at the Center of Its Analytics Stack Changes Everything</title>
+                <link>https://davidgsmith.net/thoughts/from-laptop-to-lakehouse-why-aws-putting-duckdb-at-the-center-of-its-analytics-stack-changes-everything.html</link>
+                <guid>https://davidgsmith.net/thoughts/from-laptop-to-lakehouse-why-aws-putting-duckdb-at-the-center-of-its-analytics-stack-changes-everything.html</guid>
+                <pubDate>Thu, 03 Dec 2026 02:53:28 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>For the past several years, folks have used DuckDB on their laptops, but then rewrite everything for a distributed engine when you move to the cloud. That...</description>
+                <category>DuckDB</category>
+            <category>Cloud-Native Geospatial</category>
+            <category>Cloud-Native</category>
+            <category>Data Infrastructure</category>
+            <category>Data Engineering</category>
+            <category>Apache Iceberg</category>
+            <category>AI Agents</category>
+            <category>Open Standards</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/duckdb-reinvent-mx6ymfr0-289746b9.jpg" />
+                <content:encoded><![CDATA[<p>For the past several years, folks have used DuckDB on their laptops, but then  rewrite everything for a distributed engine when you move to the cloud.</p>
+<p>That boundary just collapsed.</p>
+<p>At AWS re:Invent 2026, Amazon Web Services announced that it is rebuilding the foundation of its cloud analytics portfolio around <a target="_blank" rel="noopener noreferrer" href="https://www.aboutamazon.com/news/aws/amazon-athena-duckdb-faster-analytics-queries">DuckDB</a>. Starting with a preview of <strong>Amazon Athena powered by DuckDB</strong> and a new horizontal scaling extension called <strong>DuckDB Scales</strong>, AWS is positioning DuckDB not as a niche developer utility, but as the universal SQL engine and dialect spanning local prototyping, serverless object-store queries, and enterprise data warehousing.</p>
+<p>If you have been following the trajectory of cloud-native analytics, or read my recent thoughts on <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/duckdb-201-the-release-that-shows-duckdb-is-growing-up.html">why DuckDB 2.0.1 signaled the project was growing up</a> this moment feels less like a surprise and more like an inflection point.</p>
+<p><strong>From Acquisition to Architecture in Four Months</strong></p>
+<p>The groundwork was laid on August 26, 2026, when <a target="_blank" rel="noopener noreferrer" href="https://www.aboutamazon.com/news/company-news/aws-ducklabs">AWS announced its agreement to acquire DuckLabs</a>, the Amsterdam-based company behind DuckDB. At the time, both <a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/blogs/big-data/aws-and-ducklabs-building-the-future-of-analytics-together/">AWS</a> and <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/2026/08/26/ducklabs-to-join-aws">DuckDB co-creators Hannes Mu&#776;hleisen and Mark Raasveldt</a> emphasized a critical governance boundary: AWS acquired the company and engineering team, <em>not</em> the open-source project. DuckDB remains MIT-licensed under the independent DuckDB Foundation, with Mu&#776;hleisen and Raasveldt continuing to lead its technical direction.</p>
+<p>Since then, AWS has moved quickly. In September, it embedded DuckDB inside Amazon Aurora PostgreSQL to bridge transactional and analytical workloads without separate ETL pipelines, as <a target="_blank" rel="noopener noreferrer" href="https://siliconangle.com/2026/12/01/aws-doubles-down-on-duckdb-for-data-analytics/">SiliconANGLE noted</a>. This week at re:Invent, the broader architectural vision came into focus.</p>
+<p><strong>Amazon Athena Powered by DuckDB</strong></p>
+<p>The centerpiece launch is <a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/">Amazon Athena powered by DuckDB</a>, now available in preview across five regions: US East (N. Virginia), US East (Ohio), US West (Oregon), Europe (Ireland), and Asia Pacific (Tokyo), with general availability expected in 2027.<br>
+<img alt="duckdb reinvent" src="https://davidgsmith.net/thoughts/images/duckdb-reinvent-mx6ymfr0-289746b9.jpg"><br>
+Here is what stands out from an engineering perspective:</p>
+<ul>
+<li><strong>Speed and Cost Economics:</strong> AWS claims queries run up to <strong>2x faster</strong> and cost up to <strong>50% less</strong> on large datasets (100 GB and above) compared to Athena engine version 3. (As always with vendor launch numbers, independent benchmarking will tell the full story, but the directional shift is significant.)</li>
+<li><strong>Zero Rewrite from Laptop to S3:</strong> Athena retains its serverless, zero-infrastructure model over Amazon S3, but SQL written for local DuckDB now runs unchanged in the cloud. You can spin up or switch a workgroup in the Athena console, or connect via Amazon SageMaker Unified Studio, the AWS CLI/SDKs, and the new DuckDB extension for Athena.</li>
+<li><strong>Apache Iceberg v3 Support:</strong> Athena powered by DuckDB includes native support for <strong>Apache Iceberg v3</strong> tables, reinforcing the shift toward open table formats where multiple engines share a single copy of the data--a trend I explored recently in <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/the-end-of-data-copies-what-a-google-cloud-iceberg-demo-reveals-about-the-future-of-analytics.html">The End of Data Copies?</a>.</li>
+<li><strong>Apache Arrow and ADBC:</strong> AWS introduced a streaming Apache Arrow API alongside an Arrow Database Connectivity (ADBC) driver, allowing query results to stream directly into Python, data science workflows, and AI agents without costly serialization overhead.</li>
+</ul>
+<p>DuckDB Scales: Breaking the Single-Node Ceiling</p>
+<p>For years, the primary critique of DuckDB in enterprise architecture reviews was predictable: <em>"It's great until your workload outgrows a single machine."</em></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/2026/12/01/duckdb-scales">DuckDB Scales</a> is the direct answer to that limitation. Available initially in preview inside Amazon Athena, DuckDB Scales is a DuckDB extension designed to scale a single query horizontally across multiple servers for workloads exceeding 100 TB, processing tens of terabytes in seconds.</p>
+<p>What makes the design compelling is its transparency:</p>
+<ul>
+<li>Everyday queries still execute on a single node with DuckDB's hallmark low-latency efficiency.</li>
+<li>Larger jobs automatically fan out across multiple servers without requiring engineers or agents to rewrite SQL or switch engines.</li>
+<li>AWS and the DuckDB team plan to <strong>open-source DuckDB Scales in the first half of 2027</strong>, aligned with Athena's general availability.</li>
+</ul>
+<p>As AWS Distinguished Engineer Andy Warfield put it during re:Invent, <em>"The work that used to take racks of pizza boxes can now be done on a laptop... The code you run on your laptop is the same code you can run at scale with Athena"</em> (<a target="_blank" rel="noopener noreferrer" href="https://siliconangle.com/2026/12/02/databases-and-on-prem-models-aws-builds-out-ai-strategy-with-data-management-context-and-anthropic/">SiliconANGLE</a>).</p>
+<p><strong>The 2027 Roadmap: One Dialect Across the Stack</strong></p>
+<p>Athena is only the first milestone. AWS confirmed that in 2027 it will expand DuckDB across its broader analytics stack:</p>
+<ul>
+<li><strong>Amazon EMR:</strong> Adding DuckDB alongside existing distributed frameworks like Apache Spark and Hadoop.</li>
+<li><strong>Amazon Redshift:</strong> Building DuckDB directly into Redshift, complemented by AWS-maintained DuckDB extensions for connecting seamlessly to both Athena and Redshift.</li>
+</ul>
+<p>The strategic goal is clear: turn DuckDB SQL into the common analytical language across AWS.</p>
+<p><strong>Why This Matters: Analytics for the Agentic Era</strong></p>
+<p>AWS isn't making this bet solely for human data engineers. Across its <a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/blogs/aws/aws-helps-agents-do-more-with-your-data/">re:Invent announcements</a>, AWS framed DuckDB as the query engine built for <strong>AI agents</strong>.</p>
+<p>Think about how an AI agent actually interacts with data compared to a human analyst. A human might write two or three carefully crafted SQL queries to build a dashboard. An autonomous agent fires off dozens of exploratory queries, checking schemas, sampling distributions, validating assumptions, and catching its own mistakes before returning a single answer.</p>
+<p>Traditional distributed query engines were never designed for that access pattern. Spin-up latency, cluster overhead, dialect fragmentation, and per-query costs quickly become bottlenecks when agents become the primary consumers of your data lake. DuckDB already exceeding 100 million monthly downloads and overwhelmingly favored by developers and LLM toolchains solves that friction directly.</p>
+<p><strong>The Architectural Takeaway</strong></p>
+<p>For enterprise architects and data engineering teams, the signal from re:Invent 2026 is unmistakable.</p>
+<p>Local-first analytics and cloud-scale lakehouses are no longer two separate worlds with different SQL dialects, different tooling, and brittle translation layers in between. Between open table formats like Iceberg v3, high-throughput transport like Apache Arrow and ADBC, and an open-source engine that scales seamlessly from a developer's laptop to tens of terabytes in S3, the friction between prototyping and production is shrinking fast.</p>
+<p>The open-source governance of DuckDB Scales in 2027 and how well AWS balances proprietary cloud integration with open community stewardship will be worth watching closely. But if you have already standardized your local workflows around DuckDB and open formats, your architecture just got a massive tailwind.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>Geospatial Technology Is About Data Integration, Not Just Application Integration</title>
                 <link>https://davidgsmith.net/thoughts/geospatial-technology-is-about-data-integration-not-just-application-integration.html</link>
