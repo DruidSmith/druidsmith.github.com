@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Thu, 03 Dec 2026 14:00:50 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 04 Dec 2026 14:08:32 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,125 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Clay 1.5 Technical Report:  What Two Years of Real-World Use Taught Its Creators</title>
+                <link>https://davidgsmith.net/thoughts/clay-15-technical-report-what-two-years-of-real-world-use-taught-its-creators.html</link>
+                <guid>https://davidgsmith.net/thoughts/clay-15-technical-report-what-two-years-of-real-world-use-taught-its-creators.html</guid>
+                <pubDate>Fri, 04 Dec 2026 14:08:20 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>The Earth observation foundation model landscape is moving fast. New models appear almost monthly, benchmark tables get longer, and it can be difficult to...</description>
+                <category>AI Infrastructure</category>
+            <category>AI Workflows</category>
+            <category>Earth Observation</category>
+            <category>GeoAI</category>
+            <category>Geospatial</category>
+            <category>Remote Sensing</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/clay1-5-1-mx91sqit-33102bea.png" />
+                <content:encoded><![CDATA[<p>The Earth observation foundation model landscape is moving fast. New models appear almost monthly, benchmark tables get longer, and it can be difficult to separate genuine engineering lessons from marketing hype.</p>
+<p>That is why the newly published <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/pdf/2611.35966"><em>Clay v1.5</em></a> paper is refreshing.</p>
+<p>The model itself is not new. Clay v1.5 was released in November 2024 and has already seen significant adoption across the geospatial ecosystem. What's new is that the team has finally published the technical report and additional details that they hadn't released when the model shipped. Rather than presenting a shiny new state-of-the-art result, the paper documents the architecture, training process, benchmark performance, trade-offs, failures, and practical lessons learned after two years of operating an open Earth observation foundation model.</p>
+<p>I wish more AI papers looked like this.</p>
+<p><strong>A Rare Case of Radical Technical Transparency</strong></p>
+<p>Many foundation model releases provide impressive claims but limited implementation details. Clay v1.5 goes much further.</p>
+<p>The paper discloses:</p>
+<ul>
+<li>Detailed model architecture</li>
+<li>Training corpus composition</li>
+<li>Data engineering decisions</li>
+<li>Compute usage and carbon accounting</li>
+<li>Licensing evolution</li>
+<li>Benchmark methodology</li>
+<li>Failure cases and weaknesses</li>
+<li>Practical deployment lessons learned from real-world projects</li>
+</ul>
+<p>The model itself is a 311-million-parameter ViT-L/8 masked autoencoder trained on 72.1 million chips spanning seven Earth observation collections, including Sentinel-1, Sentinel-2, Landsat, NAIP, LINZ, and MODIS.<br>
+<img alt="Clay 1.5 Architecture" src="https://davidgsmith.net/thoughts/images/clay1-5-1-mx91sqit-33102bea.png"><br>
+The most interesting architectural decision remains Clay's sensor-agnostic design.</p>
+<p>Rather than requiring a fixed sensor schema, the model dynamically generates patch embeddings from wavelength information and ground sample distance (GSD). In practical terms, the same checkpoint can ingest different combinations of optical and SAR bands without retraining.</p>
+<p>This positions Clay in a different category from many Earth foundation models that remain tightly coupled to Sentinel-2 inputs or fixed multispectral configurations.</p>
+<p><strong>The Benchmark Story Is More Interesting Than The Headline</strong><br>
+<img alt="Clay 1.5 Benchmarks" src="https://davidgsmith.net/thoughts/images/clay1-5-2-mx91ypb4-a45fa091.png"><br>
+The benchmark section evaluates Clay across 43 tasks spanning resolutions from 0.1 m to 300 m and sensors ranging from aerial imagery to SAR and multispectral satellite systems.</p>
+<p>The headline result is deliberately modest:</p>
+<blockquote>
+<p>Clay achieves a median score equal to 94% of the best-performing model across all 43 benchmarks.</p>
+</blockquote>
+<p>That isn't a state-of-the-art claim. In fact, the authors repeatedly acknowledge where newer models outperform Clay.</p>
+<p>Multi-temporal models such as OlmoEarth, TESSERA, and AlphaEarth outperform Clay on crop and phenology tasks where seasonal information matters.</p>
+<p>General computer vision backbones such as DINOv3 outperform Clay on pure RGB scene classification tasks.</p>
+<p>In an era where many papers try to prove supremacy, it is notable to see authors clearly articulate where their model is not the best choice.</p>
+<p>The more interesting finding is that Clay remains competitive across an unusually broad range of sensors and tasks. The paper shows the model achieving:</p>
+<ul>
+<li>91-94% of the best Earth observation model on previously unseen 21-band Sentinel-3 imagery</li>
+<li>Strong performance on both optical and SAR benchmarks</li>
+<li>Leading results on several high-resolution segmentation tasks using frozen representations</li>
+<li>Competitive performance across a wide range of resolutions and modalities with a single checkpoint</li>
+</ul>
+<p>In other words, Clay may not be the best specialist, but it remains one of the strongest generalists.</p>
+<p><strong>The Real Value: Four Years of Geospatial AI Wisdom Condensed Into Four Lessons</strong></p>
+<p>The most valuable section of the paper is not the benchmark table.</p>
+<p>It is the chapter titled <em>Four Lessons from Two Years of Use</em>.</p>
+<p>These lessons emerged not just from research experiments but from more than twenty applied projects involving environmental monitoring, agriculture, forestry, humanitarian work, sustainability, and development organizations.</p>
+<p>Several stand out.</p>
+<p><strong>Lesson 1: Decoders Matter More Than Fine-Tuning</strong></p>
+<p>One of the most useful findings is that frozen foundation models combined with lightweight spatial decoders can approach fully fine-tuned performance.</p>
+<p>On flood segmentation tasks, a frozen Clay backbone plus a small decoder came within roughly half an IoU point of full fine-tuning while training a tiny fraction of the parameters.</p>
+<p>The lesson is practical:</p>
+<p>Keep the expensive backbone frozen and invest in better task-specific decoding layers.</p>
+<p>This mirrors a trend emerging far beyond geospatial AI.</p>
+<p><strong>Lesson 2: Embeddings Are Not A Universal Semantic Space</strong></p>
+<p>A common narrative around foundation models is that everything eventually lands in a shared embedding space.</p>
+<p>Clay's authors show that reality is messier.</p>
+<p>Even though the model shares weights across sensors, embeddings from Sentinel-2, Landsat, NAIP, and Sentinel-1 do not naturally align into a common semantic space.</p>
+<p>A classifier trained on one sensor transfers poorly to another.</p>
+<p>This is an important caution for anyone building retrieval, search, or cross-sensor analytics workflows. Shared architecture does not automatically imply shared semantics.</p>
+<p><strong>Lesson 3: Matryoshka Embeddings Are Fragile</strong></p>
+<p>The model originally included Matryoshka-style representation learning that allowed early dimensions to contain compressed representations.</p>
+<p>Subsequent training changes effectively broke this property while preserving overall performance.</p>
+<p>The takeaway is blunt:</p>
+<p>Don't assume the first 64 dimensions are special.</p>
+<p>Use the entire embedding vector.</p>
+<p>That is the sort of practical implementation detail that only appears when teams revisit systems years after deployment.</p>
+<p><strong>Lesson 4: Simple Models Still Win</strong></p>
+<p>One of my favorite findings in the paper is also one of the least surprising.</p>
+<p>The authors compare a wide range of probing approaches and find that straightforward linear models, logistic regression, SVMs, and small MLPs consistently outperform many of the more fashionable alternatives.</p>
+<p>Nearest neighbors, tree models, and 2D UMAP visualizations all underperform.</p>
+<p>The lesson is delightfully boring:</p>
+<p>Start with linear probes.</p>
+<p>Many practitioners would save themselves weeks of experimentation by following that advice.</p>
+<p><strong>An Open-Source Model Growing Up</strong></p>
+<p>The paper also documents Clay's evolution from an OpenRAIL-M license to Apache 2.0.</p>
+<p>That shift matters.</p>
+<p>The geospatial ecosystem increasingly depends on open foundation models, and permissive licensing significantly lowers barriers for adoption in government, research, nonprofit, and commercial settings.</p>
+<p>Just as importantly, the paper documents the practical infrastructure surrounding the model:</p>
+<ul>
+<li>GeoParquet embedding catalogs</li>
+<li>TerraTorch integrations</li>
+<li>ArcGIS support</li>
+<li>Public embedding distributions</li>
+<li>Dataset loaders</li>
+<li>Reproducible evaluation harnesses</li>
+</ul>
+<p>Increasingly, the surrounding ecosystem matters as much as the model itself.</p>
+<p><strong>My Takeaway</strong></p>
+<p>The most important contribution of this paper is not a new model architecture, benchmark record, or training technique.</p>
+<p>It is institutional memory.</p>
+<p>The Earth observation foundation model space is still young. Many teams are rediscovering the same challenges around multi-sensor learning, embedding retrieval, decoder design, temporal modeling, and deployment economics.</p>
+<p>Clay v1.5's technical report captures two years of successes, mistakes, trade-offs, and practical experience in a way that few model papers do.</p>
+<p>The result reads less like a launch announcement and more like a field manual.</p>
+<p>For researchers, it offers one of the clearest looks yet at the realities of operating a large-scale, open Earth observation foundation model.</p>
+<p>For practitioners, the benchmark table is useful.</p>
+<p>The lessons learned section is invaluable.</p>
+
+
+<hr>
+<ol>
+<li>
+<p>Nun&#771;o, B. S.-A., Mohanty, S. R., Wiesmann, D., Grimshaw, M., Hammer, D., Barrett, S., Klemmer, K., Cohn, A., &amp; Chen, L. (2026). <em>Clay v1.5: An Open Sensor-Agnostic Earth Observation Foundation Model</em>. https://arxiv.org/abs/2611.35966&#160;<a target="_blank" rel="noopener noreferrer" href="#fnref:nun&#771;o2026clayv15opensensoragnostic" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+</ol>
+]]></content:encoded>
+            </item>
             <item>
                 <title>From Laptop to Lakehouse: Why AWS Putting DuckDB at the Center of Its Analytics Stack Changes Everything</title>
                 <link>https://davidgsmith.net/thoughts/from-laptop-to-lakehouse-why-aws-putting-duckdb-at-the-center-of-its-analytics-stack-changes-everything.html</link>
