@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Sat, 05 Dec 2026 19:38:29 +0000</lastBuildDate>
+            <lastBuildDate>Sat, 05 Dec 2026 23:43:40 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,149 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Building Custom Geocoders with AWS Lambda, DuckDB and GeoParquet</title>
+                <link>https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html</link>
+                <guid>https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html</guid>
+                <pubDate>Sat, 05 Dec 2026 23:43:26 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>Standard commercial geocoders handle street addresses well, but real-world environmental and infrastructure datasets are rarely that clean. Two patterns break...</description>
+                <category>Cloud-Native Geospatial</category>
+            <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Docker</category>
+            <category>AWS Lambda</category>
+            <category>Geospatial</category>
+            <category>Open Source GIS</category>
+            <category>Spatial Data Infrastructure</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/gemini-generated-image-91kvsh91kvsh91kv-mxb25bkq-50c32b82.jpg" />
+                <content:encoded><![CDATA[<p>Standard commercial geocoders handle street addresses well, but real-world environmental and infrastructure datasets are rarely that clean. Two patterns break standard locators almost immediately: Puerto Rico's highway kilometer markers (such as <code>Carretera 2 Km 14.5</code>) and relative highway offsets found in legacy field records (such as <code>5 miles east of Flagstaff, AZ on I-40</code>).<br>
+<img alt="Example Geocoding Illustration" src="https://davidgsmith.net/thoughts/images/gemini-generated-image-91kvsh91kvsh91kv-mxb25bkq-50c32b82.jpg"><br>
+Historically, solving either problem meant standing up a dedicated PostGIS database or an enterprise GIS server, paying for idle compute, and managing a custom ETL pipeline just to keep road networks current.</p>
+<p>These two edge cases were something I wanted to explore this weekend.  So, as a proof of concept, I built both as stateless, Esri-compatible REST endpoints running inside 1024 MB AWS Lambda container images, powered by Python 3.12, DuckDB Spatial, and GeoParquet on S3. Here is how both architectures work, where DuckDB hit a memory wall inside Lambda, and the benchmarks from fixing it.</p>
+<p><strong>Two Geocoders, One Serverless Pattern</strong></p>
+<p>Both services expose a standard <code>/GeocodeServer/geocodeAddresses</code> interface so downstream tools and batch pipelines can call them like any other geocoder. Under the hood, they share the same core stack: a Lambda container image with DuckDB's <code>spatial</code> and <code>httpfs</code> extensions pre-installed at build time, reading spatially sorted GeoParquet over S3 byte-range requests.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th><code>pr-lrs-geocoder</code></th>
+<th><code>relative-offset-geocoder</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Target Pattern</strong></td>
+<td>Puerto Rico LRS kilometer markers (<code>PR-2 Km 14.5</code>)</td>
+<td>Relative highway offsets (<code>10 miles north of Rifle, CO on Highway 325</code>)</td>
+</tr>
+<tr>
+<td><strong>Reference Data</strong></td>
+<td>US DOT HPMS Puerto Rico LRS road network</td>
+<td>Public Overture Maps <code>transportation</code> (<code>type=segment</code>)</td>
+</tr>
+<tr>
+<td><strong>Storage Pattern</strong></td>
+<td>Spatially sorted GeoParquet in S3 extracted from US DOT server</td>
+<td>Direct reads from <code>s3://overturemaps-us-west-2</code> via bbox manifest</td>
+</tr>
+<tr>
+<td><strong>Core Geometry Logic</strong></td>
+<td>Route lookup + linear interpolation along M-values</td>
+<td>Anchor geocode + dual-carriageway gap chaining + directional offset</td>
+</tr>
+<tr>
+<td><strong>Lambda Memory</strong></td>
+<td>1024 MB</td>
+<td>1024 MB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>1. The Puerto Rico LRS Geocoder (<code>pr-lrs-geocoder</code>)</strong></p>
+<p>Addresses in Puerto Rico frequently reference a route number and a kilometer or hectometer marker rather than a street number. Because the island's road network is a bounded dataset, converting the US DOT Linear Referencing System (LRS) network into Hilbert-sorted GeoParquet in S3 makes it straightforward for DuckDB to query.</p>
+<p>On each request, the Lambda parses the route and kilometer value, uses DuckDB to pull only the matching route geometry via Parquet row-group pruning, and interpolates the exact coordinate along the line. There is no database server to patch, scale, or keep warm.</p>
+<p><strong>2. The Relative-Offset Geocoder (<code>relative-offset-geocoder</code>)</strong></p>
+<p>Relative offsets are harder because they can occur anywhere in the United States, on any Interstate, US Highway, or state route. Rather than maintaining a national road database myself, I pointed DuckDB directly at Overture Maps' public GeoParquet files in S3.</p>
+<p>For each record, the geocoder:<br>
+1. Parses the distance, units (miles, km, feet, meters), direction, anchor place, and route name.<br>
+2. Geocodes the anchor city or town to establish a starting point and search bounding box.<br>
+3. Queries Overture Maps road segments inside that bounding box.<br>
+4. Chains fragmented segments across dual carriageways and interchange gaps, then walks the requested distance in the target direction.</p>
+<p><strong>The Lambda Wall: Global S3 Globs and Status 137</strong></p>
+<p>Overture's GeoParquet files are already Hilbert-sorted with <code>bbox</code> min/max statistics, so I initially pointed DuckDB straight at the global wildcard path: <code>theme=transportation/type=segment/*</code>.</p>
+<p>In a 2048 MB Lambda container, it crashed with <code>status 137</code> (OOM kill) every time.</p>
+<p>Profiling locally showed peak RSS hitting <strong>2207.3 MB</strong> on a 3-record batch, even with DuckDB's <code>memory_limit</code> capped at <code>768MB</code>. The culprit wasn't the road geometries themselves. It was the wildcard glob. On a cold connection against <code>type=segment/*</code>, DuckDB had to list all 128 global Parquet files and download their footers over HTTPS just to read the <code>bbox</code> stats and figure out which files to skip. Those Parquet footers accumulated in unmanaged C++ memory outside DuckDB's <code>memory_limit</code>.</p>
+<p>Bumping Lambda to 3008 MB got the 3-record batch to pass, but it took <strong>57.2 seconds</strong> (~19.1 seconds per record). That wasn't viable for batch workloads.</p>
+<p><strong>The Fix: A 15 KB Spatial Manifest</strong></p>
+<p>I didn't want to subset Overture down to specific highway classes and risk dropping rural or county routes that show up in environmental records. Instead, I kept 100% of Overture's road classes and eliminated the S3 glob.</p>
+<p>A one-time script (<code>build_manifest.py</code>) runs <code>parquet_metadata()</code> against the Overture release and extracts the file-level <code>xmin</code>, <code>xmax</code>, <code>ymin</code>, and <code>ymax</code> for all 128 files into a ~15 KB JSON file (<code>overture_segment_manifest.json</code>).</p>
+<p>At runtime, Python filters that 128-entry list against the request's bounding box in microseconds. Instead of globbing the planet, DuckDB receives an explicit list of <strong>1 or 2 exact S3 URLs</strong>:</p>
+<pre><code class="language-sql">SELECT ST_AsWKB(geometry) AS geom_wkb
+FROM read_parquet(['s3://overturemaps-us-west-2/.../part-00042.zstd.parquet'], hive_partitioning=1)
+WHERE subtype = 'road'
+  AND bbox.xmin &lt;= ? AND bbox.xmax &gt;= ?
+  AND bbox.ymin &lt;= ? AND bbox.ymax &gt;= ?
+</code></pre>
+<p>That single change dropped memory usage well below 1024 MB. More importantly, because each query now touches only 1 or 2 files, it became safe to reuse a warm DuckDB connection with <code>enable_object_cache = true</code> and <code>memory_limit = '512MB'</code>.</p>
+<p><strong>Benchmarks</strong></p>
+<p>I tested the relative-offset geocoder locally via Floci (a local AWS emulator) using a 20-record benchmark spanning Interstates, US Highways, state routes, mixed units, intercardinal directions, and two intentional negative test cases (a non-existent <code>I-999</code> route and an unparseable string).</p>
+<table>
+<thead>
+<tr>
+<th>Deployment</th>
+<th>Configuration</th>
+<th>Lambda RAM</th>
+<th>Batch Size</th>
+<th>Wall Time</th>
+<th>Avg / Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:v14</code></td>
+<td>Global <code>type=segment/*</code>, no object cache</td>
+<td>3008 MB (OOM at 2048 MB)</td>
+<td>3</td>
+<td>57.2s</td>
+<td>~19.1s</td>
+</tr>
+<tr>
+<td><code>:v15</code></td>
+<td>Bbox manifest (1-2 files), fresh DuckDB per record</td>
+<td>1024 MB</td>
+<td>20</td>
+<td>113.8s</td>
+<td>~6.0s</td>
+</tr>
+<tr>
+<td><code>:v16</code> (Run 1)</td>
+<td>Bbox manifest + warm DuckDB + object cache (cold fill)</td>
+<td>1024 MB</td>
+<td>20</td>
+<td>79.1s</td>
+<td>~4.2s</td>
+</tr>
+<tr>
+<td><code>:v16</code> (Run 2)</td>
+<td>Bbox manifest + warm DuckDB + cached footers</td>
+<td>1024 MB</td>
+<td>20</td>
+<td><strong>18.4s</strong></td>
+<td><strong>~0.97s</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Across the 20-record batch, all 18 valid records matched cleanly (bridging up to 7 carriageway gaps on a 20-mile US 50 offset in Nevada), and both negative cases returned clean <code>Status: "U"</code> responses with diagnostic errors. Cutting out the global glob and caching only the 1-2 active file footers delivered nearly a <strong>20x per-record speedup</strong> while cutting Lambda memory by two-thirds.</p>
+<p><strong>Avoiding the Hidden Release-Day Out-Of-Memory (OOM)</strong></p>
+<p>There is one subtle operational trap with a bundled manifest: the day Overture publishes a new monthly release, a naive "always query latest" check will mismatch the bundled manifest, silently fall back to <code>type=segment/*</code>, and OOM-kill the 1024 MB container.</p>
+<p>To prevent that, the Lambda follows three rules on cold start:<br>
+1. <strong>Check S3 first, fall back to bundled:</strong> Try loading <code>manifests/overture_segment_manifest.json</code> from the local lakehouse S3 bucket (~10 ms), falling back to the copy baked into <code>/var/task</code>.<br>
+2. <strong>Pin to the manifest's release:</strong> Always query the Overture release recorded in the loaded manifest so a new upstream release never triggers a global glob.<br>
+3. <strong>Warn on staleness:</strong> Compare the manifest's release against Overture's STAC catalog and log a warning when a newer release is available.</p>
+<p>Updating to a new Overture release becomes a single script run that pushes a new 15 KB JSON file to S3, with no Docker rebuild required.</p>
+<p><strong>The Takeaway</strong></p>
+<p>GeoParquet and DuckDB Spatial make it practical to replace always-on spatial databases with 1024 MB Lambda functions, even against planetary-scale datasets like Overture Maps. The catch is that cloud-native formats still obey the laws of network I/O and metadata overhead. Pair Hilbert-sorted Parquet with a tiny file-level spatial manifest, keep your DuckDB connection warm, and you get fast serverless geospatial queries without maintaining a single database server.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>Grounding Geospatial Agents in Reality: What Overture Maps and NVIDIA GeoNeMo Mean for Open Spatial Infrastructure</title>
                 <link>https://davidgsmith.net/thoughts/grounding-geospatial-agents-in-reality-what-overture-maps-and-nvidia-geonemo-mean-for-open-spatial-infrastructure.html</link>
