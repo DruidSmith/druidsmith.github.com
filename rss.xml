@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Sat, 05 Dec 2026 23:43:40 +0000</lastBuildDate>
+            <lastBuildDate>Sun, 06 Dec 2026 13:54:34 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,48 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>AI Agents Need Better Data Infrastructure, Not Just Better Models</title>
+                <link>https://davidgsmith.net/thoughts/ai-agents-need-better-data-infrastructure-not-just-better-models.html</link>
+                <guid>https://davidgsmith.net/thoughts/ai-agents-need-better-data-infrastructure-not-just-better-models.html</guid>
+                <pubDate>Sun, 06 Dec 2026 13:54:22 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>This weekend I&#x27;ve been trying to catch up on videos and blog posts about AWS re:Invent 2026, and while it looked like another big AI conference on the surface,...</description>
+                <category>AI Agents</category>
+            <category>AI Governance &amp; Policy</category>
+            <category>AI Infrastructure</category>
+            <category>AI Safety &amp; Risk</category>
+            <category>AI Strategy</category>
+            <category>AI Workflows</category>
+            <category>Apache Iceberg</category>
+            <category>Cloud-Native</category>
+            <category>Data Engineering</category>
+            <category>Data Governance</category>
+            <category>Data Infrastructure</category>
+            <category>Data Quality</category>
+            <category>Generative AI</category>
+            <category>IT Infrastructure</category>
+            <category>Model Context Protocol</category>
+            <category>Responsible AI</category>
+            <media:thumbnail url="https://d1.awsstatic.com/onedam/marketing-channels/website/aws/en_US/events/approved/reinvent26/highlights/Expo-Welcome-Reception.8fe932c4fb7bc8cea5dafad1b6500cbb1c8c088c.png" />
+                <content:encoded><![CDATA[<p><img alt="AWS Re:Invent" src="https://d1.awsstatic.com/onedam/marketing-channels/website/aws/en_US/events/approved/reinvent26/highlights/Expo-Welcome-Reception.8fe932c4fb7bc8cea5dafad1b6500cbb1c8c088c.png"><br>
+This weekend I've been trying to catch up on <a target="_blank" rel="noopener noreferrer" href="https://aws.amazon.com/events/reinvent/livestream/?trk=ae8e42fe-0021-4fe6-8ac6-1404451d955a&amp;sc_channel=display+ads">videos</a> and <a target="_blank" rel="noopener noreferrer" href="https://namanagr03.medium.com/aws-re-invent-2026-notes-from-a-week-among-the-agents-2b848d5f487a">blog posts</a> about AWS re:Invent 2026, and while it looked like another big AI conference on the surface, I get the sense that one theme kept showing up underneath the demos and announcements: the hard part isn't building agents anymore. It's building the infrastructure around them.</p>
+<p>A year or two ago, most conversations were about what models could do. Could they reason? Write code? Generate content? Now the focus is shifting toward how agents actually operate in real environments.</p>
+<p>Agents don't consume data the way people do. A person might run a handful of queries to answer a question. An agent may run dozens or hundreds as it explores options, verifies information, and recovers from dead ends. That creates a very different set of demands on data systems.</p>
+<p>It's part of the reason technologies like DuckDB, Iceberg, and modern data lake architectures keep surfacing in AI discussions. The bottleneck increasingly isn't model intelligence. It's getting the right data to the right place quickly and cheaply.</p>
+<p>What stood out most from the conference wasn't a particular model or benchmark. It was the growing realization that agentic systems are becoming infrastructure. Once that happens, the questions start sounding less like AI research and more like platform engineering:</p>
+<ul>
+<li>How do agents access data?</li>
+<li>What are they allowed to do?</li>
+<li>How do we audit their actions?</li>
+<li>How do we keep costs under control?</li>
+<li>How do we govern thousands of agent-driven requests?</li>
+</ul>
+<p>Those aren't new problems. They're classic infrastructure problems.</p>
+<p>The companies that get the most value from AI over the next few years probably won't be the ones with access to the most powerful model. They'll be the ones that build reliable systems around those models: fast data platforms, clear governance, sensible permissions, and architectures that assume agents are first-class consumers of data.</p>
+<p>The AI industry still talks a lot about intelligence. Increasingly, though, the real story is becoming infrastructure.</p>
+<p>And honestly, that's probably a sign the technology is growing up.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>Building Custom Geocoders with AWS Lambda, DuckDB and GeoParquet</title>
                 <link>https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html</link>

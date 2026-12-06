@@ -40,6 +40,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts/ai-agents-need-better-data-infrastructure-not-just-better-models.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
