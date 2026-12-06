@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Sun, 06 Dec 2026 15:09:55 +0000</lastBuildDate>
+            <lastBuildDate>Sun, 06 Dec 2026 15:24:11 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -45,26 +45,26 @@
 <p>Today they feel different.</p>
 <p>It's not that the work isn't interesting. It very much is. It's that I've reached a point where I can evaluate opportunities differently than I could earlier in my career.</p>
 <p>For most of my adult life, work was both a source of meaning and a necessity. Like most people, I needed a paycheck. Mortgage, car payments, credit cards, kid to get through college, retirement accounts to build, and all the countless responsibilities that come with adulthood.</p>
-<p>Over time, through a combination of steady saving, investing, and some fortunate decisions, that equation changed. The mortgage and debts are paid off. The retirement accounts have had time to compound. The financial pressure that once drove many career decisions isn't really there anymore.</p>
-<p>Work has become a choice.</p>
+<p>Over time, through a combination of steady saving, disciplined investing, good timing, and more than a little luck, that equation changed. The mortgage and debts are paid off. The retirement accounts have had time to compound. The financial pressure that once drove many career decisions isn't really there anymore.</p>
+<p>For the first time in my adult life, work has become a choice.</p>
 <p>That sounds like the end of a story, but it turns out maybe it's just the beginning of a different one.</p>
-<p>I often think back to the mid-2010s, before LLMs were in everyday vocabulary.  In fact, back then, as I listened to now-defunct podcasts like Ben Lorica's <a target="_blank" rel="noopener noreferrer" href="https://www.oreilly.com/radar/topics/oreilly-data-show-podcast/">O'Reilly Data Show</a>, many data scientists panned the very thought of deep learning and neural nets.  There were tools like Theano and Caffe that were hard to work with, and it was very much black-box.</p>
-<p>But then things like Tensorflow, PyTorch, XGBoost began to emerge and mature, and I was building predictive models and classifiers and spending late nights learning new tools and techniques. Around that time I attended a talk at a conference where an engineer from NVIDIA explained, better than anyone I'd heard before or since, how GPUs were uniquely suited to the linear algebra underlying neural networks and how the CUDA framework abstracts away the complexity of parallel computing for developers and data scientists.</p>
+<p>I often think back to the mid-2010s, before LLMs were in everyday vocabulary.  In fact, back then, as I listened to now-defunct podcasts like Ben Lorica's <a target="_blank" rel="noopener noreferrer" href="https://www.oreilly.com/radar/topics/oreilly-data-show-podcast/">O'Reilly Data Show</a>, many data scientists panned the very thought of deep learning and neural nets.  There were tools like Theano and Caffe which were hard to work with, and it was very much black-box.</p>
+<p>But then things like Tensorflow, PyTorch, XGBoost began to emerge and mature, and I was building predictive models and classifiers and spending late nights learning new tools and techniques. Around that time I attended a conference session where an engineer from NVIDIA explained, better than anyone I'd heard before or since, how GPUs were uniquely suited to the linear algebra underlying neural networks and how the CUDA framework abstracts away the complexity of parallel computing for developers and data scientists.</p>
 <p>Walking out of that talk, it suddenly felt obvious to me that something important was happening, and all the things that people had previously dismissed as impractical were suddenly becoming possible.</p>
-<p>At roughly the same time, cloud platforms like AWS and Azure and GCP were transforming how we built systems. New ideas seemed to appear every week. There was always another rabbit hole to explore, another technology to learn, another problem to solve.</p>
+<p>At roughly the same time, cloud platforms like AWS and Azure were transforming how we built systems. New ideas seemed to appear every week. There was always another rabbit hole to explore, another technology to learn, another problem to solve.</p>
 <p>What's funny is that the same thing is still true today.</p>
 <p>The technologies have changed. The acronyms have changed. The excitement has shifted from machine learning to generative AI, agents, and whatever comes next.</p>
 <p>But the curiosity remains.</p>
 <p>That's the reason I don't see myself fully retiring anytime soon.</p>
 <p>Not because I need the paycheck.  Because I still find the work interesting.</p>
-<p>I still enjoy untangling difficult technical problems. I still enjoy helping teams make sense of emerging technologies. I still enjoy connecting ideas between communities that don't always talk to each other.</p>
+<p>I still enjoy untangling difficult technical problems. I still enjoy helping people make sense of new technology. I still enjoy learning something new and then sharing it with others.</p>
 <p>Most of all, I still enjoy learning.</p>
 <p>If anything changes in the coming years, it may simply be the terms under which I work. Less emphasis on climbing ladders. More emphasis on projects. More advising, consulting, teaching, writing, mentoring, and collaborating with people working on problems that matter.</p>
 <p>Less obligation.  More intention.</p>
 <p>I've come to realize there are at least two forms of retirement. One is retirement from earning a living. The other is retirement from contributing.</p>
 <p>I've largely solved the first problem.</p>
 <p>I don't think I've solved the second, and honestly, I'm not sure I want to.</p>
-<p>There are still too many interesting things to learn.</p>]]></content:encoded>
+<p>There are still too many interesting problems worth spending time on.</p>]]></content:encoded>
             </item>
             <item>
                 <title>AI Agents Need Better Data Infrastructure, Not Just Better Models</title>
