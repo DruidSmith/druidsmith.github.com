@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Tue, 08 Dec 2026 22:42:57 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 09 Dec 2026 02:02:41 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,148 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Iceberg Won. Now What? Reflections on the Next Phase of the Open Lakehouse</title>
+                <link>https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html</link>
+                <guid>https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html</guid>
+                <pubDate>Wed, 09 Dec 2026 02:02:21 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>A recent article from Morphion Tech, &quot;Iceberg Won. Now What? 5 Lakehouse Shifts for 2027&quot;, argues that the debate over lakehouse table formats is effectively...</description>
+                <category>Apache Iceberg</category>
+            <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Lakehouse</category>
+            <category>Data Platforms</category>
+            <category>Data Governance</category>
+            <media:thumbnail url="https://www.morphion.io/images/blog/open-table-formats-2027/lakehouse-stack-2027.svg" />
+                <content:encoded><![CDATA[<p>A recent article from Morphion Tech, <a target="_blank" rel="noopener noreferrer" href="https://www.morphion.io/blog/open-table-formats-2027"><em>"Iceberg Won. Now What? 5 Lakehouse Shifts for 2027"</em></a>, argues that the debate over lakehouse table formats is effectively over and that Apache Iceberg has emerged as the de facto industry standard.</p>
+<p>Whether one agrees completely with that conclusion or not, the article makes a compelling case that the most important conversations in modern data architecture have moved beyond table formats and toward catalogs, interoperability, streaming architectures, and execution engines.</p>
+<p>The article identifies five major trends:</p>
+<ol>
+<li>Delta Lake and Iceberg are converging rather than diverging.</li>
+<li>Iceberg v3 is the practical standard today while v4 is the future.</li>
+<li>Catalogs are becoming more strategically important than formats.</li>
+<li>Streaming-native lakehouses are replacing traditional Lambda architectures.</li>
+<li>Compute engines are becoming increasingly interchangeable.</li>
+</ol>
+<p>The authors' core thesis is simple:</p>
+<blockquote>
+<p>The winners in 2027 will not be the teams that picked the "right" table format. They will be the teams that preserve optionality.</p>
+</blockquote>
+<p>That observation deserves serious consideration.</p>
+<p><strong>The Most Interesting Part Isn't Iceberg</strong></p>
+<p>The headline is that Iceberg won.  The deeper story is that once a standard wins, the competitive battleground shifts elsewhere.</p>
+<p>We've seen this pattern repeatedly throughout the history of computing.</p>
+<p>Standardized networking did not eliminate competition. It shifted competition toward applications and services.  Virtualization did not eliminate competition. It shifted competition toward orchestration.  Containers did not eliminate competition. It shifted competition toward Kubernetes platforms and managed services.</p>
+<p>If Iceberg has indeed become the dominant open table format, then the next areas of differentiation become:</p>
+<ul>
+<li>Governance</li>
+<li>Catalogs</li>
+<li>Security</li>
+<li>Data discovery</li>
+<li>Data lineage</li>
+<li>Identity management</li>
+<li>Operational tooling</li>
+</ul>
+<p>In other words:</p>
+<p><strong>The format becomes infrastructure.</strong></p>
+<p>Things only become invisible once they become successful.</p>
+<p><strong>The Catalog Is Becoming the New Lock-In Point</strong></p>
+<p>One argument in the article stood out more than any other:</p>
+<blockquote>
+<p>Your catalog choice may now matter more than your format choice.</p>
+</blockquote>
+<p>That feels increasingly correct.</p>
+<p><img alt="Morphion Tech:  Catalog Diagram" src="https://www.morphion.io/images/blog/open-table-formats-2027/lakehouse-stack-2027.svg"><br>
+Many organizations believe they have escaped lock-in because they store data as Parquet and Iceberg rather than in a proprietary warehouse format.</p>
+<p>But where do permissions live?</p>
+<p>Where does lineage live?</p>
+<p>Where does governance live?</p>
+<p>Where do business definitions live?</p>
+<p>Where are audit trails stored?</p>
+<p>In many environments, the answer is the catalog.  As table formats become standardized, catalogs increasingly become the place where strategic differentiation occurs.</p>
+<p>This doesn't mean catalogs are bad.  It means architects should evaluate them with the same rigor that they once applied to storage formats.</p>
+<p><strong>"One Table, Many Engines" May Be the Real Revolution</strong></p>
+<p>The most compelling idea in the article is something the authors call:</p>
+<blockquote>
+<p>One Table, Many Engines</p>
+</blockquote>
+<p>Historically, organizations often selected a platform and then forced every workload into it.  The future may look very different.</p>
+<p>A single Iceberg table might be:</p>
+<ul>
+<li>Queried by DuckDB locally.</li>
+<li>Processed by Spark in batch.</li>
+<li>Exposed through Trino for federation.</li>
+<li>Served through StarRocks for dashboards.</li>
+<li>Streamed through Flink.</li>
+<li>Governed through a REST catalog.</li>
+</ul>
+<p>The data remains in one place.</p>
+<p>The compute engine becomes a workload-specific decision.  This is remarkably similar to how the Internet itself evolved.  The storage layer standardized.  The applications diversified.</p>
+<p><strong>Why Open Standards Matter More Than Ever</strong></p>
+<p>The article repeatedly emphasizes open standards, and I believe that focus is well placed.</p>
+<p>The industry's history is filled with examples of organizations that optimized for convenience and later paid the price in flexibility.  </p>
+<p>Open standards are not valuable because they make migration easy.  They are valuable because they preserve negotiating power.</p>
+<p>When every major engine can read the same tables through the same catalog protocol, organizations gain leverage.  They can adopt new technologies without rewriting their entire platform.  They can choose compute based on cost and performance rather than vendor constraints.</p>
+<p>That flexibility compounds over time.</p>
+<p><strong>A Critical Thinking Observation</strong></p>
+<p>One thing I found interesting was <a target="_blank" rel="noopener noreferrer" href="https://www.reddit.com/r/dataengineering/comments/1ycszpz/iceberg_won_now_what_5_lakehouse_shifts_for_2027/">how differently readers interpreted the article.</a></p>
+<p>Some saw a declaration of victory for Apache Iceberg.</p>
+<p>Others saw an endorsement of open-source governance.</p>
+<p>Others focused on Polaris, Unity Catalog, or Delta's convergence strategy.</p>
+<p>All of those perspectives contain some truth.  The broader lesson is that technological debates often become unproductive when we continue arguing yesterday's question.</p>
+<p>If Iceberg has already won substantial industry adoption, then spending excessive energy debating Iceberg versus Delta may become less important than understanding:</p>
+<ul>
+<li>How catalogs evolve.</li>
+<li>How governance is implemented.</li>
+<li>How engines interoperate.</li>
+<li>How organizations avoid new forms of lock-in.</li>
+</ul>
+<p>Winning a standards battle rarely ends the story.  It simply moves the story up one layer.</p>
+<p><strong>What I Would Watch in 2027</strong></p>
+<p>If I were building a greenfield data platform today, I would pay particular attention to:</p>
+<ol>
+<li>Iceberg REST Catalog adoption.</li>
+<li>Apache Polaris maturity.</li>
+<li>Delta Lake's convergence strategy.</li>
+<li>XTable interoperability.</li>
+<li>Fluss and stream-native lakehouse architectures.</li>
+<li>Native Rust-based query engines built around Arrow and DataFusion.</li>
+<li>The emergence of "one table, many engines" operating models.</li>
+</ol>
+<p>Those developments will likely tell us more about the future of data platforms than another round of format wars.</p>
+<p><strong>References</strong></p>
+<ul>
+<li>
+<p>Apache Iceberg<br>
+  https://iceberg.apache.org/</p>
+</li>
+<li>
+<p>Apache Polaris<br>
+  https://release-catalog.apache.org/polaris/</p>
+</li>
+<li>
+<p>Apache XTable<br>
+  https://xtable.apache.org/</p>
+</li>
+<li>
+<p>Apache Fluss<br>
+  https://fluss.apache.org/</p>
+</li>
+<li>
+<p>Apache DataFusion<br>
+  https://datafusion.apache.org/</p>
+</li>
+<li>
+<p>Delta Lake<br>
+  https://delta.io/</p>
+</li>
+<li>
+<p>Apache Arrow<br>
+  https://arrow.apache.org/</p>
+</li>
+</ul>]]></content:encoded>
+            </item>
             <item>
                 <title>On Working Because You Want To</title>
                 <link>https://davidgsmith.net/thoughts/on-working-because-you-want-to.html</link>
