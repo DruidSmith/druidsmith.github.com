@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Wed, 09 Dec 2026 02:02:41 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 09 Dec 2026 14:28:07 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -59,6 +59,7 @@
 <li>Identity management</li>
 <li>Operational tooling</li>
 </ul>
+<p>The same pattern is visible in geospatial data ecosystems. Open standards such as STAC for asset discovery and cataloging, along with initiatives like Portolan focused on interoperable metadata management, illustrate how innovation is increasingly occurring above the storage layer. As table and file formats converge on open standards, the value shifts to helping users discover, understand, govern, and integrate data across organizational boundaries.</p>
 <p>In other words:</p>
 <p><strong>The format becomes infrastructure.</strong></p>
 <p>Things only become invisible once they become successful.</p>
@@ -67,7 +68,7 @@
 <blockquote>
 <p>Your catalog choice may now matter more than your format choice.</p>
 </blockquote>
-<p>That feels increasingly correct.</p>
+<p>That feels increasingly correct.  The next battleground is the metadata and catalog layer, but open catalog standards may determine whether that layer becomes a new source of lock-in or remains as portable as the data itself.</p>
 <p><img alt="Morphion Tech:  Catalog Diagram" src="https://www.morphion.io/images/blog/open-table-formats-2027/lakehouse-stack-2027.svg"><br>
 Many organizations believe they have escaped lock-in because they store data as Parquet and Iceberg rather than in a proprietary warehouse format.</p>
 <p>But where do permissions live?</p>
