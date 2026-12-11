@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Fri, 11 Dec 2026 15:13:40 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 11 Dec 2026 15:33:42 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -102,8 +102,8 @@ Polars is built around:<br>
 - streaming execution for bounded memory use**</p>
 <p>That means it can optimize the whole operation before doing any real work.</p>
 <p>Relevant links:<br>
-- Polars docs: https://docs.pola.rs/<br>
-- Polars lazy API: https://docs.pola.rs/user-guide/lazy/</p>
+- Polars docs: <a target="_blank" rel="noopener noreferrer" href="https://docs.pola.rs/">https://docs.pola.rs/</a><br>
+- Polars lazy API: <a target="_blank" rel="noopener noreferrer" href="https://docs.pola.rs/user-guide/lazy/">https://docs.pola.rs/user-guide/lazy/</a></p>
 <p><strong>Why DuckDB is fast</strong><br>
 DuckDB is a proper analytical database:<br>
 - vectorized execution<br>
@@ -113,13 +113,13 @@ DuckDB is a proper analytical database:<br>
 - excellent Parquet handling</p>
 <p>If your logic is expressible in SQL, DuckDB is often the cleanest path.</p>
 <p>Relevant links:<br>
-- DuckDB docs: https://duckdb.org/docs/<br>
-- DuckDB Python: https://duckdb.org/docs/api/python/overview</p>
+- DuckDB docs: <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/">https://duckdb.org/docs/</a><br>
+- DuckDB Python: <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/api/python/overview">https://duckdb.org/docs/api/python/overview</a></p>
 <p><strong>Where Pandas still belongs</strong><br>
 Pandas still has a huge advantage in one area: <strong>compatibility</strong>.</p>
 <p>Many libraries still expect <code>pd.DataFrame</code>, and Pandas remains the default bridge across the Python ecosystem. But the article makes a strong case that it should be treated as the interchange format, not the primary engine, for large-scale compute.</p>
 <p>Relevant link:<br>
-- Pandas docs: https://pandas.pydata.org/docs/</p>
+- Pandas docs: <a target="_blank" rel="noopener noreferrer" href="https://pandas.pydata.org/docs/">https://pandas.pydata.org/docs/</a></p>
 <p><strong>The geospatial question: Polars is not a GIS engine</strong></p>
 <p>If the first part of the story is "use Polars or DuckDB instead of Pandas for big data," the geospatial version is more nuanced.</p>
 <p>Polars is excellent at tabular data processing, but <strong>geospatial support is limited</strong>. It can help store coordinates, filter rows, join tables, and move data quickly; but it is <strong>not</strong> a full spatial analysis system.</p>
@@ -153,21 +153,21 @@ GeoPandas extends Pandas with a <code>geometry</code> column and geospatial oper
 - plotting<br>
 - convenient geospatial analysis in notebooks and scripts</p>
 <p>Docs:<br>
-- https://geopandas.org/</p>
+- <a target="_blank" rel="noopener noreferrer" href="https://geopandas.org/">https://geopandas.org/</a></p>
 <p><strong>Shapely</strong><br>
 Shapely is the geometry engine underneath many Python GIS workflows. It provides:<br>
 - point/line/polygon geometry objects<br>
 - spatial predicates<br>
 - geometric operations like buffer, intersection, union, difference</p>
 <p>Docs:<br>
-- https://shapely.readthedocs.io/</p>
+- <a target="_blank" rel="noopener noreferrer" href="https://shapely.readthedocs.io/">https://shapely.readthedocs.io/</a></p>
 <p><strong>PyProj</strong><br>
 PyProj handles projections and coordinate transformations:<br>
 - WGS84 to Web Mercator<br>
 - datum transformations<br>
 - CRS definitions and conversions</p>
 <p>Docs:<br>
-- https://pyproj4.github.io/pyproj/stable/</p>
+- <a target="_blank" rel="noopener noreferrer" href="https://pyproj4.github.io/pyproj/stable/">https://pyproj4.github.io/pyproj/stable/</a></p>
 <p><strong>Strengths of the Python geospatial stack</strong><br>
 This stack is best when:<br>
 - you're doing analysis in Python<br>
@@ -186,8 +186,8 @@ It can become slow or memory-heavy at scale, especially compared with database-b
 - CRS support<br>
 - mature query planning and optimization</p>
 <p>Docs:<br>
-- https://postgis.net/<br>
-- https://postgis.net/documentation/</p>
+- <a target="_blank" rel="noopener noreferrer" href="https://postgis.net/">https://postgis.net/</a><br>
+- <a target="_blank" rel="noopener noreferrer" href="https://postgis.net/documentation/">https://postgis.net/documentation/</a></p>
 <p><strong>Why PostGIS stands out</strong><br>
 PostGIS is the best choice when geospatial data is:<br>
 - central to the application<br>
