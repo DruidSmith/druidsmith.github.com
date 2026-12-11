@@ -123,7 +123,7 @@
     "datePublished": "2026-12-11T15:13:22.517000+00:00",
     "dateModified": "2026-12-11T15:13:22.517000+00:00",
     "inLanguage": "en-US",
-    "wordCount": 1378,
+    "wordCount": 1424,
     "author": {
       "@type": "Person",
       "@id": "https://davidgsmith.net/#person",
@@ -344,7 +344,7 @@ Pandas still has a huge advantage in one area: <strong>compatibility</strong>.</
 <p>Many libraries still expect <code>pd.DataFrame</code>, and Pandas remains the default bridge across the Python ecosystem. But the article makes a strong case that it should be treated as the interchange format, not the primary engine, for large-scale compute.</p>
 <p>Relevant link:<br>
 - Pandas docs: <a target="_blank" rel="noopener noreferrer" href="https://pandas.pydata.org/docs/">https://pandas.pydata.org/docs/</a></p>
-<p><strong>The geospatial question: Polars is not a GIS engine</strong></p>
+<p><strong>The geospatial question: Polars on its own is not a GIS engine</strong></p>
 <p>If the first part of the story is “use Polars or DuckDB instead of Pandas for big data,” the geospatial version is more nuanced.</p>
 <p>Polars is excellent at tabular data processing, but <strong>geospatial support is limited</strong>. It can help store coordinates, filter rows, join tables, and move data quickly; but it is <strong>not</strong> a full spatial analysis system.</p>
 <p><strong>What Polars can do well for geospatial data</strong></p>
@@ -362,7 +362,7 @@ Pandas still has a huge advantage in one area: <strong>compatibility</strong>.</
 - buffering, clipping, union, dissolve<br>
 - topology-aware geometry repair<br>
 - spatial indexing</p>
-<p>So if your problem is genuinely “GIS,” Polars is usually the wrong core tool.</p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://github.com/pola-rs/geopolars">GeoPolars extension</a> is an active and promising effort to bring geospatial capabilities into the Polars ecosystem. That said, it is still maturing and does not yet have feature parity with GeoPandas to serve as a robust geospatial engine.  It will be worth watching to see how it evolves and matures.  </p>
 <p><strong>Geopandas / Shapely / PyProj: the Python geospatial stack</strong></p>
 <p>For Python-native geospatial work, the standard stack is still:</p>
 <ul>
