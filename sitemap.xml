@@ -40,6 +40,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts/duckdb-vs-polars-vs-pandas-and-where-geospatial-fits-in.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -701,6 +707,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts-geopandas.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts-geospatial.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -771,6 +782,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts-pandas.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://davidgsmith.net/thoughts-polars.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts-postgis.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -782,6 +803,11 @@
   </url>
   <url>
     <loc>https://davidgsmith.net/thoughts-public-data.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://davidgsmith.net/thoughts-pyproj.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -822,6 +848,11 @@
   </url>
   <url>
     <loc>https://davidgsmith.net/thoughts-semantic-layer.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://davidgsmith.net/thoughts-shapely.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>

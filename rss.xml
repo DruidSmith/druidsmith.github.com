@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Fri, 11 Dec 2026 04:55:08 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 11 Dec 2026 15:13:40 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,239 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>DuckDB vs Polars vs Pandas, and Where Geospatial Fits In</title>
+                <link>https://davidgsmith.net/thoughts/duckdb-vs-polars-vs-pandas-and-where-geospatial-fits-in.html</link>
+                <guid>https://davidgsmith.net/thoughts/duckdb-vs-polars-vs-pandas-and-where-geospatial-fits-in.html</guid>
+                <pubDate>Fri, 11 Dec 2026 15:13:22 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>I&#x27;ve been talking about DuckDB a lot lately - but I&#x27;ve also been a big fan of GeoPandas. However, when people ask me what to use for data work in Python, the...</description>
+                <category>Data Engineering</category>
+            <category>Python</category>
+            <category>Polars</category>
+            <category>DuckDB</category>
+            <category>Pandas</category>
+            <category>GeoPandas</category>
+            <category>Geospatial</category>
+            <category>PostGIS</category>
+            <category>Shapely</category>
+            <category>Pyproj</category>
+                <content:encoded><![CDATA[<p>I've been talking about DuckDB a lot lately - but I've also been a big fan of GeoPandas.  However, when people ask me what to use for data work in Python, the answer is increasingly not "Pandas by default." The benchmark results in <a target="_blank" rel="noopener noreferrer" href="https://dev.to/grfdsasdvef/polars-vs-pandas-20-vs-duckdb-arrow-in-memory-computation-multi-threaded-dataframes-c0p">this article</a> make that pretty clear: for large analytical workloads, Polars and DuckDB are both in a different performance class from Pandas 2.x.</p>
+<p>But the more interesting story is that the "best" tool depends on the shape of the work:</p>
+<ul>
+<li><strong>Pandas</strong> is still the interoperability layer of the Python ecosystem.</li>
+<li><strong>Polars</strong> is a fast, multi-threaded DataFrame engine for Python-native transformations.</li>
+<li><strong>DuckDB</strong> is an excellent in-process SQL analytics engine, especially when you want to query Parquet directly or spill to disk.</li>
+<li>For geospatial work, though, the conversation changes again: <strong>GeoPandas</strong>, <strong>Shapely</strong>, <strong>PyProj</strong>, and <strong>PostGIS</strong> are doing something Polars is not really designed to do.</li>
+</ul>
+<p>This post covers both halves: first the benchmark story, then the geospatial stack.</p>
+<p><strong>The benchmark story: Pandas is the baseline, not the winner</strong></p>
+<p>The article compares the three engines on a large dataset and finds a consistent pattern:</p>
+<ul>
+<li><strong>Pandas 2.0</strong> is much slower and uses much more memory.</li>
+<li><strong>Polars</strong> is usually the fastest on DataFrame-style transformations.</li>
+<li><strong>DuckDB</strong> is close behind Polars, and often wins on SQL-heavy analytical workloads.</li>
+</ul>
+<p>A few headline numbers from the benchmark:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Pandas 2.0</th>
+<th>Polars</th>
+<th>DuckDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Groupby aggregation</td>
+<td>48.2 s</td>
+<td>5.1 s</td>
+<td>6.8 s</td>
+</tr>
+<tr>
+<td>50M-row join</td>
+<td>31.4 s</td>
+<td>3.9 s</td>
+<td>4.4 s</td>
+</tr>
+<tr>
+<td>Peak RSS during groupby</td>
+<td>41 GB</td>
+<td>19 GB</td>
+<td>22 GB</td>
+</tr>
+<tr>
+<td>CSV read throughput</td>
+<td>0.31 GB/s</td>
+<td>1.9 GB/s</td>
+<td>1.6 GB/s</td>
+</tr>
+<tr>
+<td>TPC-H SF=10 total</td>
+<td>217 s</td>
+<td>46 s</td>
+<td>38 s</td>
+</tr>
+</tbody>
+</table>
+<p>The takeaway is straightforward: <strong>Pandas is not competitive as a compute engine at this scale</strong>. It still matters because of ecosystem compatibility, but once data gets large, it becomes expensive in both runtime and memory.</p>
+<p><strong>Why Polars is fast</strong><br>
+Polars is built around:<br>
+- a lazy query plan<br>
+- predicate pushdown<br>
+- projection pruning<br>
+- multi-threaded execution<br>
+- streaming execution for bounded memory use**</p>
+<p>That means it can optimize the whole operation before doing any real work.</p>
+<p>Relevant links:<br>
+- Polars docs: https://docs.pola.rs/<br>
+- Polars lazy API: https://docs.pola.rs/user-guide/lazy/</p>
+<p><strong>Why DuckDB is fast</strong><br>
+DuckDB is a proper analytical database:<br>
+- vectorized execution<br>
+- query optimization<br>
+- parallel execution<br>
+- spill-to-disk support<br>
+- excellent Parquet handling</p>
+<p>If your logic is expressible in SQL, DuckDB is often the cleanest path.</p>
+<p>Relevant links:<br>
+- DuckDB docs: https://duckdb.org/docs/<br>
+- DuckDB Python: https://duckdb.org/docs/api/python/overview</p>
+<p><strong>Where Pandas still belongs</strong><br>
+Pandas still has a huge advantage in one area: <strong>compatibility</strong>.</p>
+<p>Many libraries still expect <code>pd.DataFrame</code>, and Pandas remains the default bridge across the Python ecosystem. But the article makes a strong case that it should be treated as the interchange format, not the primary engine, for large-scale compute.</p>
+<p>Relevant link:<br>
+- Pandas docs: https://pandas.pydata.org/docs/</p>
+<p><strong>The geospatial question: Polars is not a GIS engine</strong></p>
+<p>If the first part of the story is "use Polars or DuckDB instead of Pandas for big data," the geospatial version is more nuanced.</p>
+<p>Polars is excellent at tabular data processing, but <strong>geospatial support is limited</strong>. It can help store coordinates, filter rows, join tables, and move data quickly; but it is <strong>not</strong> a full spatial analysis system.</p>
+<p><strong>What Polars can do well for geospatial data</strong></p>
+<p>Polars is useful when:<br>
+- your spatial data is already normalized into columns like <code>lat</code>, <code>lon</code>, <code>x</code>, <code>y</code><br>
+- you need fast ingestion, filtering, aggregation, and joins<br>
+- you are preparing data for downstream GIS processing<br>
+- you want a fast tabular layer around geospatial libraries</p>
+<p>In other words: Polars can be a strong pre-processing engine for geospatial pipelines.</p>
+<p><strong>What Polars does not do well</strong></p>
+<p>It is not the right tool for:<br>
+- geometry predicates like <code>intersects</code>, <code>contains</code>, <code>within</code><br>
+- spatial joins<br>
+- CRS handling and reprojection<br>
+- buffering, clipping, union, dissolve<br>
+- topology-aware geometry repair<br>
+- spatial indexing</p>
+<p>So if your problem is genuinely "GIS," Polars is usually the wrong core tool.</p>
+<p><strong>Geopandas / Shapely / PyProj: the Python geospatial stack</strong></p>
+<p>For Python-native geospatial work, the standard stack is still:</p>
+<ul>
+<li><strong>GeoPandas</strong> for geospatial DataFrames</li>
+<li><strong>Shapely</strong> for geometry operations</li>
+<li><strong>PyProj</strong> for coordinate reference systems and transformations</li>
+</ul>
+<p><strong>GeoPandas</strong><br>
+GeoPandas extends Pandas with a <code>geometry</code> column and geospatial operations. It is great for:<br>
+- working with shapefiles, GeoJSON, GeoPackage, etc.<br>
+- spatial joins<br>
+- plotting<br>
+- convenient geospatial analysis in notebooks and scripts</p>
+<p>Docs:<br>
+- https://geopandas.org/</p>
+<p><strong>Shapely</strong><br>
+Shapely is the geometry engine underneath many Python GIS workflows. It provides:<br>
+- point/line/polygon geometry objects<br>
+- spatial predicates<br>
+- geometric operations like buffer, intersection, union, difference</p>
+<p>Docs:<br>
+- https://shapely.readthedocs.io/</p>
+<p><strong>PyProj</strong><br>
+PyProj handles projections and coordinate transformations:<br>
+- WGS84 to Web Mercator<br>
+- datum transformations<br>
+- CRS definitions and conversions</p>
+<p>Docs:<br>
+- https://pyproj4.github.io/pyproj/stable/</p>
+<p><strong>Strengths of the Python geospatial stack</strong><br>
+This stack is best when:<br>
+- you're doing analysis in Python<br>
+- the workflow is exploratory or notebook-driven<br>
+- the geometry logic is moderately complex<br>
+- you want tight integration with Pandas-based tooling</p>
+<p><strong>Weaknesses</strong><br>
+It can become slow or memory-heavy at scale, especially compared with database-backed spatial systems.</p>
+<p><strong>PostGIS: Still one of the strongest options for serious spatial analytics</strong></p>
+<p>If you want robust geospatial support, PostGIS is the heavyweight answer.</p>
+<p>PostGIS extends PostgreSQL with:<br>
+- spatial types<br>
+- spatial indexes<br>
+- spatial joins<br>
+- geometry and geography operations<br>
+- CRS support<br>
+- mature query planning and optimization</p>
+<p>Docs:<br>
+- https://postgis.net/<br>
+- https://postgis.net/documentation/</p>
+<p><strong>Why PostGIS stands out</strong><br>
+PostGIS is the best choice when geospatial data is:<br>
+- central to the application<br>
+- shared across many users/services<br>
+- queried repeatedly<br>
+- too large or too important to keep in Python memory</p>
+<p>It's especially strong for:<br>
+- map services<br>
+- location intelligence<br>
+- spatial analytics at production scale<br>
+- transactional systems with geospatial constraints</p>
+<p><strong>Trade-off</strong><br>
+The downside is that it is a database system, so it introduces operational overhead compared with a local Python library. But if geospatial correctness and performance matter, that trade-off is usually worth it.</p>
+<p><strong>Where each tool fits</strong></p>
+<p>Here's the simplest framing:</p>
+<p><strong>Use Polars when:</strong><br>
+- the problem is mostly tabular<br>
+- you need speed<br>
+- your data pipeline is Python-first<br>
+- you want lazy optimization and multi-threading</p>
+<p><strong>Use DuckDB when:</strong><br>
+- the logic is SQL-friendly<br>
+- you need direct Parquet/S3 querying<br>
+- you may spill beyond RAM<br>
+- you want a very fast local analytical engine</p>
+<p><strong>Use Pandas when:</strong><br>
+- you need compatibility with the broader Python ecosystem<br>
+- you're interfacing with libraries that expect <code>pd.DataFrame</code><br>
+- the dataset is small enough that performance is not the bottleneck</p>
+<p><strong>Use GeoPandas + Shapely + PyProj when:</strong><br>
+- you are doing geospatial analysis in Python<br>
+- you need geometry operations, CRS transforms, or spatial joins<br>
+- you want an interactive, notebook-friendly workflow</p>
+<p><strong>Use PostGIS when:</strong><br>
+- geospatial data is core to the system<br>
+- you need production-grade spatial indexing and querying<br>
+- you care about scale, concurrency, and correctness</p>
+<p><strong>A practical recommendation</strong></p>
+<p>If I were designing a modern analytics stack today, I'd think about it like this:</p>
+<ul>
+<li><strong>Polars</strong> for fast local transformation</li>
+<li><strong>DuckDB</strong> for local analytical SQL and Parquet querying</li>
+<li><strong>Pandas</strong> only at integration boundaries</li>
+<li><strong>GeoPandas/Shapely/PyProj</strong> for Python geospatial analysis</li>
+<li><strong>PostGIS</strong> for production spatial data and serious spatial querying</li>
+</ul>
+<p>That gives you a clean division of labor:<br>
+- tabular compute where speed matters<br>
+- SQL where SQL shines<br>
+- geospatial tooling where geometry matters<br>
+- databases where durability and shared access matter</p>
+<p><strong>Closing thought</strong></p>
+<p>The benchmark results reinforce a bigger point: <strong>the data stack has specialized</strong>.</p>
+<p>Pandas is still incredibly important, but not because it is the fastest compute engine. Polars and DuckDB are faster for that. Meanwhile, geospatial work has its own ecosystem, and Polars does not replace it.</p>
+<p>So the real question is not "Which library is best?"<br>
+It's:</p>
+<blockquote>
+<p>What kind of data, what kind of operations, and what kind of system are you building?</p>
+</blockquote>
+<p>That answer will usually point you to the right tool pretty quickly.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>Iceberg Won. Now What? Reflections on the Next Phase of the Open Lakehouse</title>
                 <link>https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html</link>
