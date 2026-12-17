@@ -40,6 +40,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts/geopolars-release-and-benchmark.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts/duckdb-vs-polars-vs-pandas-and-where-geospatial-fits-in.html</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -708,6 +714,16 @@
   </url>
   <url>
     <loc>https://davidgsmith.net/thoughts-geopandas.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://davidgsmith.net/thoughts-geoparquet.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://davidgsmith.net/thoughts-geopolars.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
