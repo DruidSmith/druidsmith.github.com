@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Fri, 18 Dec 2026 17:00:08 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 18 Dec 2026 22:41:17 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,69 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>From Cloud-Native Patterns to Actionable Science</title>
+                <link>https://davidgsmith.net/thoughts/from-cloud-native-patterns-to-actionable-science.html</link>
+                <guid>https://davidgsmith.net/thoughts/from-cloud-native-patterns-to-actionable-science.html</guid>
+                <pubDate>Fri, 18 Dec 2026 22:35:46 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>I&#x27;ve written quite a bit recently about changes in geospatial data infrastructure. Cloud Optimized GeoTIFFs, GeoParquet, PMTiles, STAC, DuckDB, and object...</description>
+                <category>Cloud-Native</category>
+            <category>Cloud-Native Geospatial</category>
+            <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Data Platforms</category>
+            <category>Decision Making</category>
+            <category>GeoParquet</category>
+            <category>Geospatial</category>
+            <category>Open Source GIS</category>
+            <category>Spatial Statistics</category>
+            <media:thumbnail url="https://davidgsmith.net/thoughts/images/cloud-native-science-mxtkggbi-9e2fafb7.jpg" />
+                <content:encoded><![CDATA[<p>I've written quite a bit recently about changes in geospatial data infrastructure. Cloud Optimized GeoTIFFs, GeoParquet, PMTiles, STAC, DuckDB, and object storage are steadily altering how we discover, distribute, analyze, and visualize spatial information.</p>
+<p>Much of that discussion has focused on capability: querying large datasets in object storage without full downloads, and building apps without legacy GIS server overhead. Demonstrating a capability is one thing; turning it into reusable infrastructure is another.</p>
+<p>A recent article by Joe Burkinshaw at <a target="_blank" rel="noopener noreferrer" href="https://sparkgeo.com/blog/one-catalog-many-uses-cloud-native-data-for-coral-reefs/">Sparkgeo</a> describes a system that crosses that line. Working with MERMAID, the coral reef monitoring platform led by the <a target="_blank" rel="noopener noreferrer" href="https://www.wcs.org/">Wildlife Conservation Society</a>, Sparkgeo built MERMAID Covariates on the Prescient platform as a cloud-native environmental data catalog that places reef observations in context. What interests me most is how it tackles a problem I've run into repeatedly: assembling scattered data without forcing every analyst or app to rebuild the plumbing.</p>
+<p><strong>The Problem Isn't Always a Lack of Data</strong></p>
+<p>Anyone who works with environmental data knows the routine. The layers you need usually exist somewhere: NOAA imagery, habitat classifications, boundaries, and historical observations spread across incompatible repositories.</p>
+<p>Individually, those sources can be strong. Combining them is where time disappears. You download files, reconcile projections, clip rasters, join attributes, track temporal mismatches, and document lineage. Then an upstream dataset updates, and the cycle restarts.</p>
+<p>I've seen variations of this throughout my career, especially in disaster response and humanitarian mapping. The bottleneck rarely was missing records; it was turning existing records into a coherent picture fast enough to support decisions.</p>
+<p>Coral reef monitoring makes that friction obvious. A survey can record coral cover or fish counts, yet explaining those shifts takes sea surface temperatures, accumulated heat stress, nearby pressures, and multi-year baselines. The <a target="_blank" rel="noopener noreferrer" href="https://mermaid.prescient.earth/">MERMAID Covariates project</a> makes those supporting layers discoverable and accessible alongside services that feed them into analysis.</p>
+<p><strong>The Architecture Is More Interesting Than Any Component</strong></p>
+<p>What stood out was how familiar the stack is. MERMAID Covariates runs on Prescient using open standards and open-source tools:</p>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://stacspec.org/">STAC</a> for spatiotemporal discovery and metadata.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://cogeo.org/">Cloud-Optimized GeoTIFFs (COG)</a> for HTTP range-request raster reads.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://geoparquet.org/">GeoParquet</a> for columnar vector analytics.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.protomaps.com/pmtiles/">PMTiles</a> for serverless tile distribution from object storage.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/stac-utils/pgstac">pgSTAC</a>, <a target="_blank" rel="noopener noreferrer" href="https://github.com/stac-utils/stac-fastapi">stac-fastapi</a>, and TiTiler for catalog and raster tile serving, backed by GDAL, PDAL, Tippecanoe, and DuckDB.<br>
+<img alt="Cloud-native Science Pattern" src="https://davidgsmith.net/thoughts/images/cloud-native-science-mxtkggbi-9e2fafb7.jpg"></li>
+</ul>
+<p>Static files sit in Amazon S3, while the database mostly carries catalog metadata rather than bulk spatial payloads. Nothing here is exotic, and that is the point: value is shifting toward composing interoperable parts for real workflows.</p>
+<p>Traditional GIS stacks often bundled storage, processing, publishing, and rendering into monolithic servers that resisted partial upgrades. Loose coupling lets desktop GIS, R, web maps, and APIs read shared assets instead of cloning private copies. Infrastructure does not vanish (ingestion, metadata, APIs, and compute still need care), but fewer consumers have to reproduce the stack.</p>
+<p><strong>From Data Access to Analysis</strong></p>
+<p>Publishing cloud-native files is only half the work; the <a target="_blank" rel="noopener noreferrer" href="https://zonalstats.datamermaid.org/">Zonal Stats UI</a> shows how to turn them into answers. Instead of hunting down historical scenes, clipping cells, and scripting summaries by hand, researchers specify locations, datasets, and time windows to pull measurements directly.</p>
+<p>Under the hood, FastAPI on AWS Lambda pairs with <code>rasterio</code> and <code>rasterstats</code> for rasters and DuckDB for GeoParquet. Just as notable is the scale tradeoff: full-resolution calculations work well for bounded requests, whereas larger areas benefit from approximate summaries over embedded COG overviews. Cloud-native formats do not erase compute cost; they move engineering decisions closer to the data.</p>
+<p>Computing where the data already sits avoids unnecessary movement and returns compact outputs. Interoperability becomes useful when analysts stop rebuilding pipelines just to run a query.</p>
+<p><strong>One Catalog, Multiple Representations</strong></p>
+<p>A single STAC item can expose multiple assets for the same logical dataset: GeoParquet for analysis, PMTiles for map display, and COGs tuned for either science or rendering. Forcing one physical format onto every consumer creates avoidable compromises.</p>
+<p>Cataloging related representations under a shared logical identity separates metadata from storage layout. Broader data engineering has followed a similar split between storage, compute, and representation, though spatial and temporal dimensions add extra constraints.</p>
+<p><strong>Global Pollution Watch Shows Why Reuse Matters</strong></p>
+<p>The strongest test of shared infrastructure is reuse outside its original scope. <a target="_blank" rel="noopener noreferrer" href="https://globalpollutionwatch.org/">Global Pollution Watch</a> draws on the same catalog pattern to examine land-based pollution moving through watersheds into coastal waters and reef ecosystems. Model outputs can be ingested, converted to cloud-native assets, and served through the catalog without standing up a separate GIS backend.</p>
+<p>Avoiding duplicate ingestion and tile stacks frees teams to focus on domain logic and creates a real boundary for cross-agency reuse, useful well beyond marine science, including public health and emergency response.</p>
+<p><strong>Where DuckDB and Lakehouses Fit</strong></p>
+<p>Embedding DuckDB to query GeoParquet shows how analytical engines can participate in services without running a persistent database server. Still, catalogs and static object assets are not a drop-in substitute for table formats like Apache Iceberg when workloads demand transactions, coordinated multi-table updates, or strict schema evolution.</p>
+<p>Treat these as complementary layers rather than rivals: STAC for discovery, cloud-native files for efficient reads, DuckDB for nimble queries, and Iceberg where transactional table semantics are required.</p>
+<p><strong>Limits That Don't Disappear</strong></p>
+<p>Sparkgeo's writeup is candid about friction points:</p>
+<ul>
+<li><strong>Long time series:</strong> Years of daily observations still trigger heavy request counts and compute overhead; discrete global grids and precomputed indexes are promising directions here.</li>
+<li><strong>Connectivity:</strong> Range requests and caching help, yet remote field sites with intermittent links still face hard constraints.</li>
+<li><strong>Governance:</strong> Technical openness does not settle sovereignty, licensing, consent, or privacy, especially as automated and AI agents consume datasets, so provenance and access controls remain mandatory.</li>
+</ul>
+<p><strong>From Data Infrastructure to Decision Infrastructure</strong></p>
+<p>The real shift in projects like MERMAID is narrowing the gap between raw assets and repeatable workflows. Analysts spend less time wrangling inputs, and new tools can reuse proven layers.</p>
+<p>That parallel hits close to home in disaster response, where agencies usually have plenty of data under pressure and struggle most with consistency and currency across boundaries. The same applies to watersheds, wildfires, biodiversity, and infrastructure resilience.</p>
+<p>This does not make the underlying operations simple; pipelines, permissions, and query tuning still demand discipline. It simplifies the interface for the people doing the science, and that is what lets infrastructure get out of the way.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>GeoPolars:  Release and Benchmark</title>
                 <link>https://davidgsmith.net/thoughts/geopolars-release-and-benchmark.html</link>

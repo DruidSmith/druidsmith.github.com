@@ -40,6 +40,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://davidgsmith.net/thoughts/from-cloud-native-patterns-to-actionable-science.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://davidgsmith.net/thoughts/geopolars-release-and-benchmark.html</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
