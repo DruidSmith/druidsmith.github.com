@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Tue, 22 Dec 2026 18:26:15 +0000</lastBuildDate>
+            <lastBuildDate>Wed, 23 Dec 2026 04:46:04 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,128 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Spatial Engineering: From Monoliths to Modular Pipelines</title>
+                <link>https://davidgsmith.net/thoughts/spatial-engineering-from-monoliths-to-modular-pipelines.html</link>
+                <guid>https://davidgsmith.net/thoughts/spatial-engineering-from-monoliths-to-modular-pipelines.html</guid>
+                <pubDate>Wed, 23 Dec 2026 04:45:43 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>For years, geospatial infrastructure felt like a parallel universe. It had its own binary formats, specialized database servers, and expensive desktop software...</description>
+                <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Data Platforms</category>
+            <category>GeoParquet</category>
+            <category>GeoPolars</category>
+            <category>GeoPandas</category>
+            <category>Geospatial</category>
+            <category>Pandas</category>
+            <category>Polars</category>
+            <category>Spatial SQL</category>
+            <category>Spatial Data Infrastructure</category>
+                <content:encoded><![CDATA[<p>For years, geospatial infrastructure felt like a parallel universe. It had its own binary formats, specialized database servers, and expensive desktop software that didn't play nicely with the rest of the data stack.</p>
+<p>That wall's been coming down for a while, and <a target="_blank" rel="noopener noreferrer" href="https://pola.rs/posts/announcing-geopolars/">GeoPolars</a> is the latest sign. It isn't just one more tool. With <a target="_blank" rel="noopener noreferrer" href="https://geoarrow.org/">GeoArrow</a> in memory and <a target="_blank" rel="noopener noreferrer" href="https://geoparquet.org/">GeoParquet</a> on disk, spatial work is starting to look like any other analytical pipeline. Geometry is simply another column.</p>
+<p><strong>Three Layers, Less Friction</strong></p>
+<p>The pattern I keep coming back to is simple: a shared in-memory layout, a cloud-native storage format, and query engines that can work with both without shuffling data around unnecessarily.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What to use</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://geoarrow.org/">GeoArrow</a></td>
+<td>A standard columnar layout for geometries, with less conversion overhead</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://geoparquet.org/">GeoParquet</a> 1.1+</td>
+<td>CRS and geometry metadata, plus bounding boxes that help engines skip data</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>GeoPandas, GeoPolars, DuckDB</td>
+<td>Pick the engine that fits the job, not the other way around</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Memory: GeoArrow</strong></p>
+<p>Moving spatial data between libraries has often meant converting it from one representation to another, which costs time and memory. GeoArrow standardizes how geometries are laid out, so tools that speak it can hand data around far more cheaply.</p>
+<p><strong>Storage: GeoParquet</strong></p>
+<p>GeoParquet records the CRS and geometry encoding in the file's metadata. Version 1.1 also added a bounding box "covering" column. Parquet keeps min and max statistics for each row group, so an engine can skip row groups that can't match your area of interest before they ever hit RAM.</p>
+<p><strong>Compute: Three Engines, Three Jobs</strong></p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Reach for it when</th>
+<th>Keep in mind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://geopandas.org/">GeoPandas</a></td>
+<td>You want maturity, ease of use, and a rich ecosystem</td>
+<td>It's still my safe default for general spatial analysis</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://pola.rs/posts/announcing-geopolars/">GeoPolars</a></td>
+<td>You need multithreaded performance on large tables</td>
+<td>It's early: spatial joins and full GeoPandas parity are still to come</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/stable/core_extensions/spatial/overview">DuckDB</a></td>
+<td>You want SQL directly over GeoParquet, including on S3</td>
+<td>HTTP range requests fetch only what's needed, if the file's well organized</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the Benchmark Shows</strong></p>
+<p>As I wrote in <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/geopolars-release-and-benchmark.html">GeoPolars: Release and Benchmark</a>, a <a target="_blank" rel="noopener noreferrer" href="https://qiita.com/lehukuku0120/items/067e744ff224e2b20a88">recent comparison (in Japanese)</a> ran both libraries against 738,178 building polygons from Nagoya, with threads fixed at 4.</p>
+<table>
+<thead>
+<tr>
+<th>Median time</th>
+<th>GeoPandas</th>
+<th>GeoPolars</th>
+<th>Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read, process, and write</td>
+<td>2.16 s</td>
+<td>0.30 s</td>
+<td>About 7x</td>
+</tr>
+<tr>
+<td>Compute only</td>
+<td>0.39 s</td>
+<td>0.04 s</td>
+<td>About 10x</td>
+</tr>
+</tbody>
+</table>
+<p>The selected buildings matched exactly, and the areas matched within tolerance. It's one workload on one dataset, so I wouldn't generalize too far, but it's a very encouraging result.</p>
+<p><strong>Layout Is the New Index</strong></p>
+<p>The traditional approach, loading everything into <a target="_blank" rel="noopener noreferrer" href="https://postgis.net/">PostGIS</a> or Oracle, still makes sense for transactional and heavily relational work. For many analytical pipelines, though, it's an awkward detour. Two techniques help you skip it:</p>
+<ul>
+<li><strong>Hilbert sorting:</strong> Order records along a <a target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/Hilbert_curve">Hilbert curve</a> before writing GeoParquet. Features that are close on the map tend to stay close on disk, so selective queries can skip much of the file.</li>
+<li><strong>Discrete global grids:</strong> Precompute <a target="_blank" rel="noopener noreferrer" href="https://h3geo.org/">H3</a> cell IDs to turn many spatial joins into fast integer equi-joins and make multiscale aggregation easy. Cells only approximate shapes, so you'll still want an exact geometry check near boundaries when precision matters.</li>
+</ul>
+<p><strong>Three Small Steps</strong></p>
+<p>You don't need to refactor everything at once. Here's where I'd start:</p>
+<ol>
+<li><strong>Convert one dataset.</strong> Pick a heavily used one, add a bounding box column, sort it spatially, and write it to object storage as GeoParquet.</li>
+<li><strong>Make it discoverable.</strong> Catalog it with <a target="_blank" rel="noopener noreferrer" href="https://stacspec.org/">STAC</a> so colleagues can search by place and time instead of asking which folder has the latest version.</li>
+<li><strong>Add a contract.</strong> Put a YAML-based <a target="_blank" rel="noopener noreferrer" href="https://datacontract.com/">data contract</a> on your noisiest incoming feed, so schema drift gets caught before it breaks something downstream.</li>
+</ol>
+<p>The goal is operational realism. It's not enough to demonstrate what these tools can do. We need to remove the plumbing that keeps analysts from turning scattered observations into repeatable decisions.</p>
+<p>That's a pretty good place to start.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>If AI Is So Revolutionary, Why Can&#x27;t It Solve Its Own Industry&#x27;s Problems?</title>
                 <link>https://davidgsmith.net/thoughts/if-ai-is-so-revolutionary-why-cant-it-solve-its-own-industrys-problems.html</link>
