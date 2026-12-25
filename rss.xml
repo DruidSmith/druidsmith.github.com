@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Thu, 24 Dec 2026 17:59:45 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 25 Dec 2026 16:40:51 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,250 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Thoughts on Metadata for Geoparquet</title>
+                <link>https://davidgsmith.net/thoughts/thoughts-on-metadata-for-geoparquet.html</link>
+                <guid>https://davidgsmith.net/thoughts/thoughts-on-metadata-for-geoparquet.html</guid>
+                <pubDate>Fri, 25 Dec 2026 16:40:31 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>Parquet is making geospatial data easier to store, query, and move through modern analytical pipelines. But the file format is only part of the story. We also...</description>
+                <category>Cloud-Native Geospatial</category>
+            <category>Data Governance</category>
+            <category>Data Infrastructure</category>
+            <category>Data Engineering</category>
+            <category>Data Platforms</category>
+            <category>Data Standards</category>
+            <category>GeoParquet</category>
+            <category>Geospatial</category>
+            <category>Lakehouse</category>
+            <category>Spatial Data Infrastructure</category>
+            <category>IT Infrastructure</category>
+                <content:encoded><![CDATA[<p><em>Parquet is making geospatial data easier to store, query, and move through modern analytical pipelines. But the file format is only part of the story. We also need a consistent way to describe what the data means, where it came from, how reliable it is, and how it fits into a larger data ecosystem</em>.</p>
+<p>I've been thinking about metadata again, particularly as GeoParquet, DuckDB, STAC, and cloud-native data architectures become a more practical foundation for geospatial processing.</p>
+<p>We've made considerable progress on the mechanics of moving geospatial data around. GeoParquet gives us an efficient columnar storage format. GeoArrow provides a consistent representation for geometry in memory. DuckDB and other analytical engines can query these datasets without requiring us to load everything into a traditional spatial database. Object storage gives us inexpensive, scalable distribution.</p>
+<p>But there's still a problem that doesn't get nearly as much attention: <em>We can make geospatial data remarkably easy to move and process without making it particularly easy to understand.</em></p>
+<p>A GeoParquet file can tell us quite a bit about its geometry, coordinate reference system, and physical structure. It doesn't necessarily tell us what a field means, which source records contributed to it, what transformations were applied, whether the data passed quality checks, or whether someone should even be using it for a particular purpose.</p>
+<p>That's a metadata problem, and I think we have most of the standards and technologies we need to address it.</p>
+<p><strong>A file should be able to explain itself</strong></p>
+<p>Consider a fairly ordinary example: a collection of county parcel boundaries.</p>
+<p>We might have thousands or millions of parcel polygons, with fields for parcel identifiers, county FIPS codes, land use classifications, assessed values, and other attributes. The files are partitioned by county and stored in S3 as GeoParquet.</p>
+<p>Someone discovers one of these files and opens it with DuckDB, Python, or another compatible tool.</p>
+<p>They can inspect the schema, see the geometry column, identify the CRS, and start querying the data. But what does <code>land_use_code</code> actually mean? Is it a standardized classification or a county-specific value? Does <code>parcel_id</code> uniquely identify a parcel across the entire dataset or only within a county? When was the underlying assessment data collected? Were invalid geometries repaired? How many records failed validation?</p>
+<p>The information might exist somewhere else, perhaps in a spreadsheet, a data dictionary, a wiki, an ETL script, or a metadata catalog. It might also exist only in the memory of the person who built the pipeline.</p>
+<p>That's not a particularly good foundation for reusable data infrastructure.</p>
+<p>I'd like to see GeoParquet files become more self-describing, carrying enough metadata to make them understandable and useful even when separated from the pipeline that produced them.</p>
+<p><strong>Parquet already gives us a place to put it</strong></p>
+<p>One of the more interesting aspects of Parquet is that it supports key-value metadata in its file footer. GeoParquet uses this mechanism for its own geospatial metadata, including geometry column definitions, geometry types, and coordinate reference systems.</p>
+<p>There's no reason to limit the concept to geometry.</p>
+<p>We can add custom metadata alongside the standard GeoParquet metadata without changing the actual data columns. The metadata travels with the file, doesn't require additional storage columns, and can be inspected independently of the processing environment.</p>
+<p>For example, a file could carry metadata describing:</p>
+<table>
+<thead>
+<tr>
+<th>Metadata category</th>
+<th>Information</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Dataset identifier, title, version, UUID</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>Purpose, abstract, keywords, subject</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>Field definitions, descriptions, units, domains</td>
+</tr>
+<tr>
+<td>Spatial</td>
+<td>CRS, bounding box, geometry types, partition identifier</td>
+</tr>
+<tr>
+<td>Temporal</td>
+<td>Observation period, effective dates, creation date</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Source datasets, transformations, processing software</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>Completeness, uniqueness, geometry validity, validation results</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Owner, steward, classification, license, restrictions</td>
+</tr>
+</tbody>
+</table>
+<p>This doesn't mean we should invent a proprietary metadata standard or try to embed an entire enterprise data catalog in every file.</p>
+<p>It means we should take advantage of an existing capability and use it consistently.</p>
+<p>Perhaps one could use namespaced metadata keys, such as <code>org.example.dataset</code>, <code>org.example.schema</code>, and <code>org.example.provenance</code>, with versioned JSON documents as their values. In an agency environment, the namespace could reflect the organization and platform.</p>
+<p>The important thing is to distinguish the reserved GeoParquet <code>geo</code> metadata from our own extensions. We shouldn't compromise compatibility with the underlying format.</p>
+<p><strong>We don't need to invent new metadata standards</strong></p>
+<p>There are already several standards that address different parts of this problem. The opportunity is to use them together rather than expecting one standard to do everything.</p>
+<p>A few are particularly relevant.</p>
+<p><strong>DCAT: Describe the dataset</strong></p>
+<p>The W3C [Data Catalog Vocabulary (DCAT)] (https://www.w3.org/TR/vocab-dcat-3/) provides a framework for describing datasets, their publishers, distributions, identifiers, spatial and temporal coverage, and relationships to other resources.</p>
+<p>DCAT is useful at the dataset level. It answers questions such as:</p>
+<ul>
+<li>What is this dataset?</li>
+<li>Who publishes and maintains it?</li>
+<li>What does it cover?</li>
+<li>Where can I obtain it?</li>
+<li>What license or access restrictions apply?</li>
+</ul>
+<p>For a large collection of county parcel files, I'd expect one logical DCAT dataset record describing the overall collection, rather than a separate full dataset record for every physical file.</p>
+<p><strong>STAC: Describe spatial assets</strong></p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://stacspec.org/">SpatioTemporal Asset Catalog (STAC)</a> specification is already becoming a natural companion to cloud-native geospatial data.</p>
+<p>STAC provides a way to describe spatial and temporal assets, their extents, and their relationships to collections. It works particularly well when datasets are partitioned across multiple files or organized by geographic area and time.</p>
+<p>In our parcel example, a STAC Collection could describe the entire parcel dataset, with individual STAC Items identifying the county-level GeoParquet files.</p>
+<p>This makes spatial discovery much easier. Rather than searching through S3 prefixes and trying to determine which files cover a particular area, an application can query the catalog.</p>
+<p>DCAT and STAC aren't competing approaches. DCAT describes the dataset as a published information resource. STAC provides a more specialized mechanism for discovering its spatial and temporal assets.</p>
+<p><strong>Frictionless Table Schema: Describe the fields</strong></p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://specs.frictionlessdata.io/table-schema/">Frictionless Table Schema"</a> specification addresses something that's often overlooked in geospatial metadata: the data dictionary.</p>
+<p>It provides a structured way to describe fields, data types, constraints, descriptions, and relationships.</p>
+<p>I'd particularly like to see field-level definitions travel with the data.</p>
+<p>A field shouldn't just be called <code>county_fips</code>. Its metadata should explain that it's a five-digit Federal Information Processing Series county identifier, stored as a string to preserve leading zeros.</p>
+<p>Likewise, a field called <code>land_use_code</code> should identify its classification system, explain whether the values are standardized or locally assigned, and ideally link to the applicable domain.</p>
+<p>This is the kind of information that makes data genuinely reusable.</p>
+<p><strong>PROV-O and OpenLineage: Describe where the data came from</strong></p>
+<p>Provenance is another area where we have useful standards.</p>
+<p>The W3C <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/prov-o/">PROV-O</a> vocabulary provides a model for describing data origins, transformations, activities, and responsible agents.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://openlineage.io/">OpenLineage"</a> approaches the problem from an operational perspective, capturing information about jobs, runs, inputs, and outputs.</p>
+<p>I see these as complementary.</p>
+<p>OpenLineage can capture what happened when a pipeline ran. PROV-O can provide a more general representation of the relationships between source data, processing activities, and resulting datasets.</p>
+<p>For example, a parcel dataset might have originated from county assessor records, undergone normalization and geometry repair, and then been partitioned and written to GeoParquet.</p>
+<p>That history matters. It helps someone understand not just what the data contains, but how it came to contain it.</p>
+<p><strong>DQV: Describe data quality</strong></p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/vocab-dqv/">W3C Data Quality Vocabulary"</a> provides a framework for describing quality measurements and assessments.</p>
+<p>This is particularly interesting because data quality is often treated as something separate from metadata.</p>
+<p>I'd argue that it belongs in the same conversation.</p>
+<p>A dataset could carry summary measurements for completeness, uniqueness, geometry validity, and other relevant dimensions. Detailed validation reports could remain in external JSON documents, with references embedded in the Parquet file.</p>
+<p>This would let someone inspect the data and immediately understand whether it passed the expected checks.</p>
+<p>What might this look like in practice?</p>
+<p>Imagine a GeoParquet file containing parcel boundaries for a single county.</p>
+<p>Alongside its standard GeoParquet metadata, it could contain several additional metadata documents:</p>
+<pre><code>geo
+org.example.dataset
+org.example.schema
+org.example.provenance
+org.example.quality
+org.example.governance
+</code></pre>
+<p>The dataset metadata might identify the collection, version, publisher, and purpose.</p>
+<p>The schema metadata would provide field-level definitions, data types, units, allowed values, and key relationships.</p>
+<p>The provenance metadata would identify the source datasets, processing pipeline, software versions, and execution identifier.</p>
+<p>The quality metadata would summarize validation results, including geometry validity, duplicate identifiers, null values, and other relevant measurements.</p>
+<p>The governance metadata would identify the data steward, classification, applicable license, and usage restrictions.</p>
+<p>These documents could be represented as JSON and mapped to the relevant standards and vocabularies.</p>
+<p>Here's a simplified example of what a quality document might contain:</p>
+<pre><code class="language-json">{
+  &quot;dataset_id&quot;: &quot;parcels-2026&quot;,
+  &quot;partition_id&quot;: &quot;42069&quot;,
+  &quot;validation_date&quot;: &quot;2026-12-25&quot;,
+  &quot;feature_count&quot;: 125000,
+  &quot;metrics&quot;: {
+    &quot;geometry_validity&quot;: 0.998,
+    &quot;duplicate_parcel_ids&quot;: 0,
+    &quot;null_parcel_ids&quot;: 0
+  },
+  &quot;validation_status&quot;: &quot;passed&quot;,
+  &quot;report_uri&quot;: &quot;s3://metadata/quality/42069.json&quot;
+}
+</code></pre>
+<p>This is illustrative, not a proposed replacement for DQV or another formal specification. The point is that the metadata can carry useful information without forcing every consumer to retrieve a separate report before understanding the file.</p>
+<p>I'd keep the detailed quality results, row-level exceptions, and potentially large provenance records in external documents. The embedded metadata should provide a useful summary and links to the full records.</p>
+<p><strong>Don't confuse a file with a dataset</strong></p>
+<p>There's another architectural distinction worth making.</p>
+<p>A logical dataset isn't necessarily a single physical file.</p>
+<p>In a cloud-native environment, a dataset might consist of hundreds or thousands of GeoParquet files, partitioned by county, H3 cell, date, or some other characteristic.</p>
+<p>Each file has its own physical properties, spatial extent, feature count, quality statistics, and processing history. But all those files belong to the same logical dataset.</p>
+<p>I'd organize the metadata accordingly:</p>
+<pre><code>s3://data/parcels/
+    dataset.json
+    collection.json
+
+    county=42069/
+        data.parquet
+        quality.json
+        provenance.json
+
+    county=42091/
+        data.parquet
+        quality.json
+        provenance.json
+</code></pre>
+<p>The dataset-level metadata describes the overall collection. The STAC Collection provides spatial and temporal discovery. Individual STAC Items identify the physical assets. Each GeoParquet file carries its own embedded metadata.</p>
+<p>The same principle applies to lineage. Rebuilding one county shouldn't require rebuilding the entire dataset, and its provenance should reflect the specific source version and processing run used to produce that partition.</p>
+<p>This becomes especially important when pipelines are incremental, when source data changes independently, or when different geographic partitions are processed by different services.</p>
+<p>A practical architecture without a heavyweight catalog</p>
+<p>I don't think implementing this requires introducing another large platform into the processing environment.</p>
+<p>In fact, I'd prefer to keep metadata generation relatively lightweight and independent of the compute engine.</p>
+<p>A pipeline using DuckDB, Lambda, AWS Glue, AWS Batch, or another processing framework should produce the same basic metadata outputs.</p>
+<p>I'd organize the architecture around four components:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GeoParquet</td>
+<td>Embedded identity, schema, provenance, quality, and governance metadata</td>
+</tr>
+<tr>
+<td>JSON sidecars</td>
+<td>Complete data dictionaries, STAC records, DCAT descriptions, and detailed quality reports</td>
+</tr>
+<tr>
+<td>OpenLineage</td>
+<td>Processing events, job runs, inputs, outputs, and execution history</td>
+</tr>
+<tr>
+<td>Metadata catalog</td>
+<td>Search and discovery across datasets, partitions, schemas, quality, and lineage</td>
+</tr>
+</tbody>
+</table>
+<p>The catalog could be relatively simple. It doesn't need to become a new operational dependency for every pipeline.</p>
+<p>For example, metadata documents stored in S3 could be indexed in a lightweight database or exposed through an API. DuckDB could also be useful for querying metadata at scale.</p>
+<p>The important thing is that metadata generation becomes part of the standard pipeline output, not an administrative activity that someone has to remember to perform later.</p>
+<p><strong>Five steps I'd take to get started</strong></p>
+<p>This doesn't need to be a massive modernization project. I'd approach it incrementally.</p>
+<ol>
+<li>
+<p>Establish a metadata contract. Define a small, versioned JSON schema for embedded metadata. Require dataset identity, version, partition, schema information, and processing identifiers.</p>
+</li>
+<li>
+<p>Generate the data dictionary automatically. Use Arrow and Parquet schema information, supplemented by profiling tools, to generate field definitions and statistics. Add business definitions and domain information where automated discovery isn't sufficient.</p>
+</li>
+<li>
+<p>Generate STAC and DCAT records. Produce a Collection for the logical dataset and Items for its individual spatial assets. Maintain a corresponding DCAT record for dataset-level discovery.</p>
+</li>
+<li>
+<p>Capture provenance and quality. Integrate OpenLineage into processing jobs and publish quality summaries from Great Expectations, Deequ, or other validation frameworks.</p>
+</li>
+<li>
+<p>Make the metadata discoverable. Index the resulting documents and provide a simple API or SQL interface. Consumers shouldn't need to know the internal S3 folder structure to find a dataset.</p>
+</li>
+</ol>
+<p>One implementation detail deserves attention: custom Parquet metadata doesn't automatically survive every transformation or rewrite. A process that reads and rewrites a file may discard metadata unless it's explicitly preserved or regenerated. That needs to be part of the pipeline contract and testing.</p>
+<p><strong>The bigger opportunity</strong></p>
+<p>We've spent a lot of time improving how geospatial data is stored, distributed, and analyzed. GeoParquet is an important part of that evolution, but I think the next step is making these datasets more understandable and trustworthy.</p>
+<p>A well-designed geospatial data asset should be able to tell us what it contains, what its fields mean, where it came from, how it was processed, whether it passed validation, and who is responsible for it.</p>
+<p>It should be possible to move that asset from one environment to another without losing the information needed to interpret it.</p>
+<p>That's particularly important as geospatial data becomes part of broader analytical systems, machine learning workflows, and increasingly automated AI pipelines. Those systems need more than a file they can read. They need information about what they're reading and whether they should trust it.</p>
+<p>We don't need another proprietary metadata framework to get there. We already have GeoParquet, DCAT, STAC, PROV-O, OpenLineage, and several useful data dictionary and quality standards.</p>
+<p>What we need is a practical way to bring them together.</p>
+<p>The goal isn't simply to make geospatial files self-describing. It's to make geospatial data portable without sacrificing the context, provenance, and accountability that make it useful in the first place.</p>
+<p>That's a much more interesting definition of interoperability than simply being able to open the file.</p>]]></content:encoded>
+            </item>
             <item>
                 <title>Spatial Engineering: From Monoliths to Modular Pipelines</title>
                 <link>https://davidgsmith.net/thoughts/spatial-engineering-from-monoliths-to-modular-pipelines.html</link>
