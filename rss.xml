@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Fri, 25 Dec 2026 18:00:01 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 25 Dec 2026 18:05:53 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -388,7 +388,7 @@ org.example.governance
                 <guid>https://davidgsmith.net/thoughts/if-ai-is-so-revolutionary-why-cant-it-solve-its-own-industrys-problems.html</guid>
                 <pubDate>Sat, 19 Dec 2026 04:32:19 +0000</pubDate>
                 <dc:creator>David G. Smith</dc:creator>
-                <description>Here is the revised version with every em-dash removed and replaced with standard punctuation (commas, colons, periods, or parentheses). Regarding the links:...</description>
+                <description>We&#x27;re told artificial intelligence is on the verge of transforming science, engineering, and the global economy. So why does the industry building it struggle...</description>
                 <category>AI Strategy</category>
             <category>AI Governance &amp; Policy</category>
             <category>Data Infrastructure</category>
@@ -398,10 +398,7 @@ org.example.governance
             <category>Responsible AI</category>
             <category>Tech Modernization</category>
             <category>Tech Regulation</category>
-                <content:encoded><![CDATA[<p>Here is the revised version with every em-dash removed and replaced with standard punctuation (commas, colons, periods, or parentheses).</p>
-<p>Regarding the links: since I can't look up live URLs in this turn, I have formatted the references with placeholder <code>[insert link]</code> tags so you can paste the exact URLs directly without risking any broken links.</p>
-<hr>
-<p><em>We're told artificial intelligence is on the verge of transforming science, engineering, and the global economy. So why does the industry building it struggle with some remarkably ordinary problems?</em></p>
+                <content:encoded><![CDATA[<p><em>We're told artificial intelligence is on the verge of transforming science, engineering, and the global economy. So why does the industry building it struggle with some remarkably ordinary problems?</em></p>
 <p>There is a peculiar contradiction at the heart of the artificial intelligence boom.</p>
 <p>On one hand, we constantly hear about extraordinary breakthroughs. AI systems are solving difficult mathematical problems, producing sophisticated computer code, accelerating scientific research, and supposedly bringing us closer to artificial general intelligence (AGI). Some of the industry's most enthusiastic advocates suggest we're approaching a world where machines surpass humans across nearly every intellectual discipline.</p>
 <p>On the other hand, the industry making these claims is struggling with electricity consumption, cooling infrastructure, semiconductor shortages, environmental impacts, and increasingly complicated financial arrangements.</p>
