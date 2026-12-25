@@ -344,7 +344,7 @@
 <p>This makes spatial discovery much easier. Rather than searching through S3 prefixes and trying to determine which files cover a particular area, an application can query the catalog.</p>
 <p>DCAT and STAC aren't competing approaches. DCAT describes the dataset as a published information resource. STAC provides a more specialized mechanism for discovering its spatial and temporal assets.</p>
 <p><strong>Frictionless Table Schema: Describe the fields</strong></p>
-<p>The <a target="_blank" rel="noopener noreferrer" href="https://specs.frictionlessdata.io/table-schema/">Frictionless Table Schema"</a> specification addresses something that's often overlooked in geospatial metadata: the data dictionary.</p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://specs.frictionlessdata.io/table-schema/">Frictionless Table Schema</a> specification addresses something that's often overlooked in geospatial metadata: the data dictionary.</p>
 <p>It provides a structured way to describe fields, data types, constraints, descriptions, and relationships.</p>
 <p>I'd particularly like to see field-level definitions travel with the data.</p>
 <p>A field shouldn't just be called <code>county_fips</code>. Its metadata should explain that it's a five-digit Federal Information Processing Series county identifier, stored as a string to preserve leading zeros.</p>
@@ -353,13 +353,13 @@
 <p><strong>PROV-O and OpenLineage: Describe where the data came from</strong></p>
 <p>Provenance is another area where we have useful standards.</p>
 <p>The W3C <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/prov-o/">PROV-O</a> vocabulary provides a model for describing data origins, transformations, activities, and responsible agents.</p>
-<p><a target="_blank" rel="noopener noreferrer" href="https://openlineage.io/">OpenLineage"</a> approaches the problem from an operational perspective, capturing information about jobs, runs, inputs, and outputs.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://openlineage.io/">OpenLineage</a> approaches the problem from an operational perspective, capturing information about jobs, runs, inputs, and outputs.</p>
 <p>I see these as complementary.</p>
 <p>OpenLineage can capture what happened when a pipeline ran. PROV-O can provide a more general representation of the relationships between source data, processing activities, and resulting datasets.</p>
 <p>For example, a parcel dataset might have originated from county assessor records, undergone normalization and geometry repair, and then been partitioned and written to GeoParquet.</p>
 <p>That history matters. It helps someone understand not just what the data contains, but how it came to contain it.</p>
 <p><strong>DQV: Describe data quality</strong></p>
-<p>The <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/vocab-dqv/">W3C Data Quality Vocabulary"</a> provides a framework for describing quality measurements and assessments.</p>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/vocab-dqv/">W3C Data Quality Vocabulary</a> provides a framework for describing quality measurements and assessments.</p>
 <p>This is particularly interesting because data quality is often treated as something separate from metadata.</p>
 <p>I'd argue that it belongs in the same conversation.</p>
 <p>A dataset could carry summary measurements for completeness, uniqueness, geometry validity, and other relevant dimensions. Detailed validation reports could remain in external JSON documents, with references embedded in the Parquet file.</p>
