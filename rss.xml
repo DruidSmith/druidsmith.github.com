@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Fri, 25 Dec 2026 17:23:28 +0000</lastBuildDate>
+            <lastBuildDate>Fri, 25 Dec 2026 17:44:57 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -103,7 +103,7 @@
 <p>There are already several standards that address different parts of this problem. The opportunity is to use them together rather than expecting one standard to do everything.</p>
 <p>A few are particularly relevant.</p>
 <p><strong>DCAT: Describe the dataset</strong></p>
-<p>The W3C [Data Catalog Vocabulary (DCAT)] (https://www.w3.org/TR/vocab-dcat-3/) provides a framework for describing datasets, their publishers, distributions, identifiers, spatial and temporal coverage, and relationships to other resources.</p>
+<p>The W3C <a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/TR/vocab-dcat-3/">Data Catalog Vocabulary (DCAT)</a> provides a framework for describing datasets, their publishers, distributions, identifiers, spatial and temporal coverage, and relationships to other resources.</p>
 <p>DCAT is useful at the dataset level. It answers questions such as:</p>
 <ul>
 <li>What is this dataset?</li>
