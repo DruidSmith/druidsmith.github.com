@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Mon, 28 Dec 2026 21:46:03 +0000</lastBuildDate>
+            <lastBuildDate>Tue, 29 Dec 2026 16:24:07 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,133 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>Census Data That Stays Put:  What The New US Census Bureau 1km Statistical Grid Means for Spatial Analysis</title>
+                <link>https://davidgsmith.net/thoughts/census-data-that-stays-put-what-the-new-us-census-bureau-1km-statistical-grid-means-for-spatial-analysis.html</link>
+                <guid>https://davidgsmith.net/thoughts/census-data-that-stays-put-what-the-new-us-census-bureau-1km-statistical-grid-means-for-spatial-analysis.html</guid>
+                <pubDate>Tue, 29 Dec 2026 16:23:46 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>If you&#x27;ve ever tried to run a longitudinal analysis using US Census tracts or block groups, you know the pain. Every ten years, boundaries shift. Tracts split,...</description>
+                <category>Geospatial</category>
+            <category>US Census</category>
+            <category>Data Infrastructure</category>
+            <category>Data Standards</category>
+            <category>Spatial Statistics</category>
+            <category>Spatial SQL</category>
+            <category>Spatial Data Infrastructure</category>
+            <category>Python</category>
+            <category>DuckDB</category>
+            <category>Open Data</category>
+            <media:thumbnail url="https://www.geographyrealm.com/wp-content/uploads/2026/12/map-kansas-city-housing-grid-comparison.png" />
+                <content:encoded><![CDATA[<p>If you've ever tried to run a longitudinal analysis using US Census tracts or block groups, you know the pain. Every ten years, boundaries shift. Tracts split, merge, and get renumbered to keep up with population growth. Before you can even ask a real analytical question, you're stuck hunting down crosswalk files, running areal interpolation, and quietly hoping your assumptions about uniform population distribution don't wreck your model.</p>
+<p>On December 10, 2026, the US Census Bureau released a new product that sidesteps a big chunk of that headache: the <a target="_blank" rel="noopener noreferrer" href="https://www.census.gov/geographies/grids.html">U.S. Census Bureau Statistical Grid</a>. It divides the United States and its territories into uniform 1 km x 1 km squares, each with a permanent identifier.</p>
+<p><img alt="US Census 1km Grid" src="https://www.geographyrealm.com/wp-content/uploads/2026/12/map-kansas-city-housing-grid-comparison.png"></p>
+<p>This isn't a replacement for blocks, tracts, or counties. Those aren't going anywhere. Instead, it's an additive spatial layer built specifically for consistent, time-series analysis and cleaner integration with non-census data. For geospatial analysts and data scientists, it's a genuinely useful shift in how federal demographic data is packaged, even if it comes with a few quirks you'll need to design around.</p>
+<p><strong>What's Actually in the Release?</strong></p>
+<p>The initial rollout is focused on the fundamentals. Rather than dumping the entire American Community Survey onto a grid on day one, the Bureau started with two core deliverables:</p>
+<ul>
+<li><strong>Vector Spatial Products:</strong> The physical 1 km x 1 km grid geometries, available as GeoPackages, Shapefiles, and File Geodatabases. (The Contiguous US GeoPackage clocks in at about 311 MB, which is very manageable.)</li>
+<li><strong>Address Count Listing Files:</strong> Pipe-delimited text files containing counts of housing units and group quarters (like dorms and nursing homes) per cell, pulled from the Master Address File. The Bureau plans to publish updates twice a year.</li>
+</ul>
+<p>To keep each cell at a true 1 square kilometer without introducing heavy projection distortion, the Bureau split the country into six distinct grid regions: the Contiguous US, Alaska, Hawaii and Minor Outlying Islands, Puerto Rico and the US Virgin Islands, American Samoa, and Guam/CNMI. Each region uses its own custom Albers Equal-Area Conic projection on the NAD83 datum.</p>
+<p>Every cell gets a stable 12-character <code>GRID_ID</code> formatted as <code>PP_RRRR_CCCC</code>, where <code>PP</code> is the two-letter region prefix, <code>RRRR</code> is the zero-padded row, and <code>CCCC</code> is the zero-padded column. The origin sits at the northwest corner of each regional extent, with columns increasing west to east and rows north to south. If you're looking at cell <code>CN_0001_0382</code>, you immediately know <code>CN_0001_0383</code> is directly east and <code>CN_0002_0382</code> is directly south.</p>
+<p><strong>Why This Matters for Analysts and Data Scientists</strong></p>
+<p>The biggest win here is temporal stability. Because the <code>GRID_ID</code> and cell geometry don't change between releases, tracking housing growth or urban sprawl over time becomes a simple tabular join instead of a spatial overlay exercise.</p>
+<p>It also softens the <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7151983/">Modifiable Areal Unit Problem (MAUP)</a>. Census tracts are drawn to hold roughly 4,000 people, which means a dense urban tract in Manhattan might be a few city blocks while a rural tract in Montana covers hundreds of square miles. Comparing raw counts or densities across irregular polygons always introduces visual and statistical bias. A uniform 1 km square gives you an apples-to-apples unit of observation across the entire country.</p>
+<p>Finally, it plays much nicer with raster data and machine learning pipelines. Most environmental, climate, and satellite datasets (like <a target="_blank" rel="noopener noreferrer" href="https://landscan.ornl.gov/">LandScan</a>, <a target="_blank" rel="noopener noreferrer" href="https://hub.worldpop.org/">WorldPop</a>, or <a target="_blank" rel="noopener noreferrer" href="https://terra.nasa.gov/data/modis-data">MODIS</a>) already live on regular grids. Joining housing density to wildfire risk, heat island rasters, or flood models is far cleaner when your demographic layer is also a regular tessellation.</p>
+<p>Joining the tabular counts to the geometry is straightforward. If you're working in Python with DuckDB and GeoPandas, you can pull the pipe-delimited file (documented in the <a target="_blank" rel="noopener noreferrer" href="https://www2.census.gov/geo/pdfs/grids/grid_address_products_record_layout.pdf">Address Count Listing Files record layout</a>) and join it directly on <code>GRID_ID</code>:</p>
+<pre><code class="language-python">import duckdb
+import geopandas as gpd
+
+# Load the CONUS GeoPackage (filtered to a bounding box if you don't need all of CONUS)
+grid = gpd.read_file(&quot;census_grid_conus.gpkg&quot;)
+
+# Read the pipe-delimited address counts with DuckDB
+counts = duckdb.sql(&quot;&quot;&quot;
+    SELECT 
+        GRID_ID,
+        CAST(HOUSING_UNITS AS INTEGER) AS housing_units,
+        CAST(GROUP_QUARTERS AS INTEGER) AS group_quarters
+    FROM read_csv('conus_address_counts.txt', delim='|', header=true)
+&quot;&quot;&quot;).df()
+
+# Standard tabular join on the permanent 12-character ID
+grid_with_counts = grid.merge(counts, on=&quot;GRID_ID&quot;, how=&quot;left&quot;).fillna(0)
+</code></pre>
+<p><strong>How It Compares to Modern Discrete Global Grid Systems</strong><br>
+If you've spent the last few years building spatial pipelines around <a target="_blank" rel="noopener noreferrer" href="https://h3geo.org/">Uber's H3</a>, <a target="_blank" rel="noopener noreferrer" href="http://s2geometry.io/">Google's S2</a>, or OGC-compliant Discrete Global Grid Systems (DGGS) like <a target="_blank" rel="noopener noreferrer" href="https://iopscience.iop.org/article/10.1088/1755-1315/34/1/012012/pdf">rHEALPix</a>, your first question is probably: Why didn't the Census Bureau just use H3?</p>
+<p>It's a fair question. In fact, during their <a target="_blank" rel="noopener noreferrer" href="https://www2.census.gov/about/partners/sdc-cic-ddtb/meetings/2024/presentations/presentation-geo-gridding-update.pdf">2024 planning presentations</a>, the Bureau explicitly evaluated hexagons (like <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.5281/zenodo.21995757">ISEA3H</a>), rHEALPix, and the <a target="_blank" rel="noopener noreferrer" href="https://usngcenter.org/">US National Grid</a>. Ultimately, they went with a regional, equal-area square grid.</p>
+<p>Here's how the Census Statistical Grid stacks up against the most common alternatives:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>US Census Statistical Grid</th>
+<th>Uber H3</th>
+<th>Google S2</th>
+<th>EU GEOSTAT / Eurostat Grid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cell Shape</strong></td>
+<td>Square (1 km x 1 km)</td>
+<td>Hexagon (12 pentagons)</td>
+<td>Quadrilateral (spherical)</td>
+<td>Square (1 km x 1 km)</td>
+</tr>
+<tr>
+<td><strong>Coverage</strong></td>
+<td>US &amp; Territories (6 regions)</td>
+<td>Global</td>
+<td>Global</td>
+<td>Pan-European</td>
+</tr>
+<tr>
+<td><strong>Equal Area</strong></td>
+<td>Yes (per regional Albers CRS)</td>
+<td>Approximate (varies by latitude)</td>
+<td>No (varies across cube faces)</td>
+<td>Yes (ETRS89-LAEA)</td>
+</tr>
+<tr>
+<td><strong>Multi-resolution / Hierarchy</strong></td>
+<td>Single resolution (for now)</td>
+<td>Native (16 resolutions, aperture 7)</td>
+<td>Native (31 levels, quadtree)</td>
+<td>Nesting (100m, 1km, 10km)</td>
+</tr>
+<tr>
+<td><strong>Neighbor Distance</strong></td>
+<td>Unequal (orthogonal vs. diagonal)</td>
+<td>Uniform (all 6 neighbors equidistant)</td>
+<td>Unequal</td>
+<td>Unequal</td>
+</tr>
+<tr>
+<td><strong>CRS / Math</strong></td>
+<td>6 regional projected CRSs</td>
+<td>Spherical / WGS84</td>
+<td>Spherical / 3D unit sphere</td>
+<td>Single projected CRS</td>
+</tr>
+</tbody>
+</table>
+<p>The Bureau's choice makes sense when you look at international statistical standards. National statistical offices in Europe, Australia, Japan, and Norway all rely on 1 km equal-area square grids. Squares are easy to nest into clean 100 m, 250 m, or 500 m sub-cells later, they align cleanly with standard raster formats, and they guarantee exact equal-area preservation, which is critical for official statistics where H3's slight area distortion can be a dealbreaker.</p>
+<p><strong>Limitations and Trade-offs to Keep in Mind</strong><br>
+As promising as this release is, it isn't a silver bullet. There are a few real constraints you'll run into right away:<br>
+<strong>1. It's not a single seamless national CRS.</strong> Because there are six separate regional Albers projections, you can't just throw Alaska, Hawaii, and the Contiguous US into one table and run spatial operations without reprojecting. You also have to be careful to preserve the PP_ region prefix in your joins, since row and column numbers repeat across regions.<br>
+<strong>2. You can't sum cells to get administrative totals.</strong> Grid cells don't care about state, county, or city lines. As Geography Realm pointed out, a cell in Rosslyn, Virginia might technically cross into Washington, D.C. over the Potomac River, even though all 8,573 housing units sit on the Virginia side. If your stakeholder needs exact county-level totals for a policy report, you still need to use standard Census geographies.<br>
+<strong>3. Square grids have diagonal bias.</strong> If you're doing spatial econometrics, network analysis, or kernel smoothing, squares are less elegant than hexagons. A square cell has four edge neighbors at 1 km and four corner neighbors at 1.414 km. If your workflow relies heavily on k-ring spatial weights, you'll still find yourself missing H3.<br>
+<strong>4. Sparse attributes (for now) and future privacy hurdles.</strong> Right now, we only have housing unit and group quarters counts. That's great for urban planning and disaster response, but data scientists are waiting for income, age, race, and commuting data. When the Bureau eventually expands the grid to include full demographic variables, disclosure avoidance (like differential privacy noise or small-cell suppression) is going to be tricky in sparsely populated rural 1 km squares where only one or two households live.</p>
+<p><strong>Where This Goes Next</strong><br>
+The Census Bureau has already hinted that they're exploring additional cell sizes and shapes for future releases, and they're actively gathering feedback from the GIS community.<br>
+Even in its current v1 state, this is a welcome addition to the US geospatial stack. It bridges a gap that analysts have been patching over with custom scripts and third-party datasets for decades. If you're building spatial data pipelines in 2027, it's worth downloading the GeoPackage, kicking the tires on the <code>GRID_ID</code> schema, and thinking about where a stable 1 km grid can replace your brittle tract-level joins.</p>
+<p><strong>Further reading:</strong><br>
+* <a target="_blank" rel="noopener noreferrer" href="https://www.census.gov/geographies/grids.html">U.S. Census Bureau Statistical Grid Official Portal</a><br>
+* <a target="_blank" rel="noopener noreferrer" href="https://www.geoinformatics.com/us-census-bureau-launches-nationwide-1-km-statistical-grid/">GeoInformatics: US Census Bureau launches nationwide 1 km statistical grid</a><br>
+* <a target="_blank" rel="noopener noreferrer" href="https://www.geographyrealm.com/census-statistical-grid/">Geography Realm: U.S. Census Bureau Statistical Grid Introduces a Uniform Geography</a></p>]]></content:encoded>
+            </item>
             <item>
                 <title>Thoughts on Metadata for Geoparquet</title>
                 <link>https://davidgsmith.net/thoughts/thoughts-on-metadata-for-geoparquet.html</link>
