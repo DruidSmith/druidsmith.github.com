@@ -5,7 +5,7 @@
             <link>https://davidgsmith.net/thoughts.html</link>
             <description>Latest perspectives on technical architecture, enterprise data, and critical thinking.</description>
             <language>en-US</language>
-            <lastBuildDate>Wed, 30 Dec 2026 18:48:42 +0000</lastBuildDate>
+            <lastBuildDate>Thu, 31 Dec 2026 18:02:36 +0000</lastBuildDate>
             <managingEditor>d.smith.publishing@gmail.com (David G. Smith)</managingEditor>
             <webMaster>d.smith.publishing@gmail.com (David G. Smith)</webMaster>
             <atom:author>
@@ -16,6 +16,202 @@
             <atom:link href="https://davidgsmith.net/rss.xml" rel="self" type="application/rss+xml" />
             <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
             
+            <item>
+                <title>The Lakehouse Doesn&#x27;t Need More Layers. It Needs Better Decisions</title>
+                <link>https://davidgsmith.net/thoughts/the-lakehouse-doesnt-need-more-layers-it-needs-better-decisions.html</link>
+                <guid>https://davidgsmith.net/thoughts/the-lakehouse-doesnt-need-more-layers-it-needs-better-decisions.html</guid>
+                <pubDate>Thu, 31 Dec 2026 18:02:20 +0000</pubDate>
+                <dc:creator>David G. Smith</dc:creator>
+                <description>What a 47-million-row DuckDB benchmark tells us about medallion architecture, materialization, and the economics of data engineering. There&#x27;s something...</description>
+                <category>Data Engineering</category>
+            <category>Data Infrastructure</category>
+            <category>Data Platforms</category>
+            <category>Cloud-Native</category>
+            <category>DuckDB</category>
+            <category>GeoParquet</category>
+            <category>Spatial SQL</category>
+            <category>Public Data</category>
+            <media:thumbnail url="https://media2.dev.to/dynamic/image/width=800%2Cheight=%2Cfit=scale-down%2Cgravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdheoa6lrgi6e34yqxo28.webp" />
+                <content:encoded><![CDATA[<p><em>What a 47-million-row DuckDB benchmark tells us about medallion architecture, materialization, and the economics of data engineering.</em></p>
+<p>There's something refreshing about seeing someone measure an architectural pattern the industry has spent years promoting on faith. We've gotten remarkably good at drawing diagrams of modern data platforms: raw data lands in bronze, gets cleaned in silver, and emerges as business-ready gold. Add an orchestrator, a catalog, a table format, and a few governance services, and you've got yourself a lakehouse. The diagrams are convincing. The assumptions underneath don't always get the same scrutiny.</p>
+<p>That's why <a target="_blank" rel="noopener noreferrer" href="https://dev.to/aleksei_aleinikov/medallion-architecture-measured-what-bronze-silver-and-gold-cost-on-47-million-rows-599n">Aleksei Aleinikov's benchmark on DEV Community</a> (and his companion notes on <a target="_blank" rel="noopener noreferrer" href="https://www.alekseialeinikov.com/en/blog/topics/architecture/cqrs-pattern-and-event-sourcing">alekseialeinikov.com</a>) is worth reading. Instead of reciting theory, he built a medallion pipeline with DuckDB and Parquet over roughly 47.5 million NYC taxi records and measured what actually happened. His numbers don't kill medallion architecture, but they do poke holes in the habit of materializing every layer by default.</p>
+<p><strong>What 47 Million Rows Actually Show</strong></p>
+<p>Aleinikov used twelve months of NYC taxi trip records (807 MB in the original Parquet files) with realistic warts: schema drift across months, dirty records, and a duplicate monthly delivery. DuckDB wrote bronze, silver, and gold outputs as compressed Parquet.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original source data</td>
+<td>807 MB</td>
+</tr>
+<tr>
+<td>Bronze storage</td>
+<td>798 MB</td>
+</tr>
+<tr>
+<td>Silver storage</td>
+<td>879 MB</td>
+</tr>
+<tr>
+<td>Gold storage</td>
+<td>9.6 MB</td>
+</tr>
+<tr>
+<td>Quarantined records</td>
+<td>54 MB</td>
+</tr>
+<tr>
+<td>Total lakehouse storage</td>
+<td>1.74 GB</td>
+</tr>
+<tr>
+<td>Storage amplification</td>
+<td>2.16x</td>
+</tr>
+<tr>
+<td>Full pipeline rebuild</td>
+<td>15.58 s</td>
+</tr>
+<tr>
+<td>Silver transformation</td>
+<td>10.60 s</td>
+</tr>
+<tr>
+<td>Incremental monthly rebuild</td>
+<td>1.38 s</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Medaillon Storage" src="https://media2.dev.to/dynamic/image/width=800%2Cheight=%2Cfit=scale-down%2Cgravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdheoa6lrgi6e34yqxo28.webp"></p>
+<p>None of these numbers are universal laws. They come from one machine, local disk, and one set of SQL rules. Still, the shape of the work is hard to miss: silver took roughly two-thirds of the runtime, peaked in memory, and beat bronze on disk even with fewer rows. Gold sat around 1% of silver's footprint because the gold tables were aggregates. If you publish multiple wide, record-level gold tables, the math flips fast. The cost of a layer tracks what it does, not what you name it.</p>
+<p><strong>Silver Is Where the Architecture Earns Its Keep</strong></p>
+<p>The storage ratio wasn't the headline for me. The gap between persisting work and recomputing it on every read was. Comparing five analytical queries across three strategies produced a clear ladder:</p>
+<table>
+<thead>
+<tr>
+<th>Query Strategy</th>
+<th>Total Execution Time</th>
+<th>Relative Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Materialized gold tables</td>
+<td>13.9 ms</td>
+<td>~86x vs. silver views</td>
+</tr>
+<tr>
+<td>SQL views over silver</td>
+<td>1.19 s</td>
+<td>~9x vs. bronze views</td>
+</tr>
+<tr>
+<td>SQL views over bronze</td>
+<td>11.23 s</td>
+<td>Baseline</td>
+</tr>
+</tbody>
+</table>
+<p>All three return the same answers, so it's easy to read that table as a vote to materialize everything. I read it closer to the opposite. Silver did the expensive, reusable work: deduplication, validation, type enforcement, and enrichment. Persisting that state pays off as soon as more than one consumer needs it. Gold is a product call. A shared dashboard with hundreds of concurrent users can justify physical gold tables; a monthly report or an exploratory notebook often does fine against a view over silver.</p>
+<p><strong>DuckDB Can Change the Economics of the Conversation</strong></p>
+<p>I've written before about how an embedded engine changes the starting line for analytics. Historically, standing up a lakehouse meant assembling clusters, schedulers, catalogs, and monitoring before you even tested a transformation. Aleinikov's run shows you can clean, deduplicate, enrich, and aggregate tens of millions of rows on a single box in seconds.</p>
+<p>DuckDB doesn't replace distributed compute when concurrency, data volume, or SLA isolation demand it. It just changes the first question. Before sizing a cluster, ask whether you need one at all. A job that finishes in seconds rarely needs heavy orchestration, and an occasional deliverable doesn't always need always-on compute. Every extra service brings config drift, IAM surface area, and pager fatigue that never shows up in a throughput chart.</p>
+<p><strong>Parquet, Iceberg, and Medallion Aren't Rivals</strong></p>
+<p>People still talk about these pieces as if you have to pick one over the others, when they solve different problems.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Primary Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apache Parquet</td>
+<td>Columnar file storage and compression</td>
+</tr>
+<tr>
+<td>GeoParquet</td>
+<td>Columnar storage with spatial metadata and conventions</td>
+</tr>
+<tr>
+<td>Apache Iceberg</td>
+<td>Table metadata, snapshots, ACID changes, and evolution</td>
+</tr>
+<tr>
+<td>DuckDB</td>
+<td>Analytical SQL execution</td>
+</tr>
+<tr>
+<td>Medallion architecture</td>
+<td>Logical staging by refinement and audience</td>
+</tr>
+<tr>
+<td>Data catalog</td>
+<td>Discovery, lineage, ownership, and access policy</td>
+</tr>
+</tbody>
+</table>
+<p>You can lay out bronze, silver, and gold folders with plain Parquet, or you can run Iceberg without ever naming a layer after a medal. Even <a target="_blank" rel="noopener noreferrer" href="https://docs.databricks.com/aws/en/lakehouse/medallion">Databricks' medallion documentation</a> frames it as a recommended pattern rather than a hard requirement. Treating a logical progression as a mandatory set of separate physical tables is where teams get into trouble.</p>
+<p><strong>Where Iceberg Changes the Picture</strong></p>
+<p>Plain Parquet directories are fine for a local benchmark, but shared production tables eventually run into concurrency, late updates, and schema changes. <a target="_blank" rel="noopener noreferrer" href="https://iceberg.apache.org/docs/latest/partitioning/">Apache Iceberg's partitioning</a> and <a target="_blank" rel="noopener noreferrer" href="https://iceberg.apache.org/docs/latest/evolution/">schema evolution</a> specs handle those transitions without forcing a full rewrite of historical files.</p>
+<p>On the query side, the <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/2.0/core_extensions/iceberg/overview">DuckDB Iceberg extension docs</a> (and the <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/1.5/core_extensions/iceberg/iceberg_functions">Iceberg functions reference</a>) show how close direct reads and catalog-backed workflows have gotten:</p>
+<pre><code class="language-sql">INSTALL httpfs;
+INSTALL iceberg;
+LOAD httpfs;
+LOAD iceberg;
+
+CREATE SECRET (
+    TYPE s3,
+    PROVIDER credential_chain
+);
+
+SELECT count(*)
+FROM iceberg_scan(
+    's3://bucket/lakehouse/silver_trips/metadata/v1.metadata.json',
+    allow_moved_paths = true
+);
+</code></pre>
+<p>That separation between storage and compute is healthy, as long as you pay for the overhead intentionally. Snapshots keep old files around until compaction runs, and catalogs add operational dependencies you didn't have with flat files. I covered the broader shift in <em>Iceberg Won. Now What? Reflections on the Next Phase of the Open Lakehouse</em>.</p>
+<p><strong>Geospatial Pipelines Add a Reproducibility Catch</strong></p>
+<p>Move from taxi fares to environmental monitoring and medallion diagrams start feeling a bit tidy. Bronze can keep raw sensor payloads, units, and timestamps; silver can normalize units, validate coordinates, and deduplicate stations; gold can roll up watershed or tract summaries. The catch is that spatial joins and enrichments depend on moving reference layers. A watershed boundary revision or a new Census vintage can change derived outputs even when the raw readings haven't budged.</p>
+<p>Reproducibility in a spatial lakehouse means versioning the reference context and rules alongside the data, not just archiving bronze bytes. That's a metadata and governance problem, the same territory I've been digging into in <em>Thoughts on Metadata for GeoParquet</em>.</p>
+<p><strong>File Layout Often Beats Another Layer</strong></p>
+<p>One of the best details in the benchmark wasn't a query speedup at all. Sorting silver before writing dropped it from roughly 879 MB to about 748 MB without changing the logical layers. Better row-group locality shrinks scans and improves compression for free.</p>
+<p>In GeoParquet and serverless spatial work, that lesson is doubly loud. Spatial clustering, bounding-box metadata, and sensible time partitioning usually buy more latency than bolting on another intermediate table. I've seen that firsthand in my own notes on <em>Building Custom Geocoders with AWS Lambda, DuckDB and GeoParquet</em>.</p>
+<p><strong>Incremental Work, Data Products, and Unmeasured Complexity</strong></p>
+<p>Rebuilding the whole pipeline in 15.58 seconds versus 1.38 seconds for a monthly increment is an easy win to illustrate, and it's also where teams are prone to oversimplify. Real incremental design has to account for late arrivals, retroactive corrections, and upstream rule changes so you know the smallest slice that's actually safe to recompute.</p>
+<p>Just as important, a gold table isn't a data product by default. Without clear ownership, freshness expectations, and a real consumer, gold layers quietly turn into write-only museums of slightly conflicting metrics. Complexity is the cost benchmarks rarely report: who owns the refresh, how do you block partial writes, and how do you prove two layers still agree?</p>
+<p><strong>A More Practical Checklist for Medallion Work</strong></p>
+<p>I still like the underlying discipline of medallion architecture: keep a recovery point, do expensive cleaning once, and publish fit-for-purpose outputs. I just want every physical hop to earn its seat by answering five questions:</p>
+<ol>
+<li>Can we actually recover the source if something breaks, or are we duplicating durable data for habit?</li>
+<li>Is the transformation expensive and shared enough to justify materializing silver?</li>
+<li>Does a downstream consumer need a physical gold table for latency, stability, or SLAs, or would a view do?</li>
+<li>Can we rebuild only what changed, including when reference data shifts?</li>
+<li>Can we explain and reproduce the output?</li>
+</ol>
+<p>None of that locks you into one vendor. It works in DuckDB, Spark, Trino, Iceberg, Delta, or plain object storage. The point of an open lakehouse isn't collecting more layers; it's knowing when to stop adding them.</p>
+<p><strong>References and Further Reading</strong></p>
+<ul>
+<li>Aleksei Aleinikov, <em>Medallion Architecture, Measured: What Bronze, Silver and Gold Cost on 47 Million Rows</em> (DEV Community, Dec 30, 2026): <a target="_blank" rel="noopener noreferrer" href="https://dev.to/aleksei_aleinikov/medallion-architecture-measured-what-bronze-silver-and-gold-cost-on-47-million-rows-599n">dev.to</a></li>
+<li>Aleksei Aleinikov, <em>CQRS Pattern vs Event Sourcing</em> (companion site): <a target="_blank" rel="noopener noreferrer" href="https://www.alekseialeinikov.com/en/blog/topics/architecture/cqrs-pattern-and-event-sourcing">alekseialeinikov.com</a></li>
+<li>Databricks, <em>What is the medallion lakehouse architecture?</em>: <a target="_blank" rel="noopener noreferrer" href="https://docs.databricks.com/aws/en/lakehouse/medallion">docs.databricks.com</a></li>
+<li>DuckDB, <em>Iceberg Extension</em>: <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/2.0/core_extensions/iceberg/overview">duckdb.org</a></li>
+<li>DuckDB, <em>Iceberg Functions</em>: <a target="_blank" rel="noopener noreferrer" href="https://duckdb.org/docs/1.5/core_extensions/iceberg/iceberg_functions">duckdb.org</a></li>
+<li>Apache Iceberg, <em>Schema Evolution</em>: <a target="_blank" rel="noopener noreferrer" href="https://iceberg.apache.org/docs/latest/evolution/">iceberg.apache.org</a></li>
+<li>Apache Iceberg, <em>Partitioning</em>: <a target="_blank" rel="noopener noreferrer" href="https://iceberg.apache.org/docs/latest/partitioning/">iceberg.apache.org</a></li>
+<li>David G. Smith, <em>From Laptop to Lakehouse: Why AWS Putting DuckDB at the Center of Its Analytics Stack Changes Everything</em> <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/from-laptop-to-lakehouse-why-aws-putting-duckdb-at-the-center-of-its-analytics-stack-changes-everything.html">https://davidgsmith.net/thoughts/from-laptop-to-lakehouse-why-aws-putting-duckdb-at-the-center-of-its-analytics-stack-changes-everything.html</a></li>
+<li>David G. Smith, <em>Iceberg Won. Now What? Reflections on the Next Phase of the Open Lakehouse</em> <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html">https://davidgsmith.net/thoughts/iceberg-won-now-what-reflections-on-the-next-phase-of-the-open-lakehouse.html</a></li>
+<li>David G. Smith, <em>Thoughts on Metadata for GeoParquet</em> <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/thoughts-on-metadata-for-geoparquet.html">https://davidgsmith.net/thoughts/thoughts-on-metadata-for-geoparquet.html</a></li>
+<li>David G. Smith, <em>Building Custom Geocoders with AWS Lambda, DuckDB and GeoParquet</em> <a target="_blank" rel="noopener noreferrer" href="https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html">https://davidgsmith.net/thoughts/building-custom-geocoders-with-aws-lambda-duckdb-and-geoparquet.html</a></li>
+</ul>]]></content:encoded>
+            </item>
             <item>
                 <title>Census Data That Stays Put:  What The New US Census Bureau 1km Statistical Grid Means for Spatial Analysis</title>
                 <link>https://davidgsmith.net/thoughts/census-data-that-stays-put-what-the-new-us-census-bureau-1km-statistical-grid-means-for-spatial-analysis.html</link>
